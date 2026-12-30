@@ -1,0 +1,5241 @@
+{
+ "source": "High Frontier 4 All Card List (Google Sheet 1DItaALEldFCHqnehydBHAWEeCI3wNpSu1pEdZ3DSHLM)",
+ "cards": [
+  {
+   "id": "thruster:ablative-plate",
+   "cardId": "thruster-01",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "V",
+   "name": "Ablative Plate",
+   "mass": 1,
+   "radHard": 7,
+   "thrust": {
+    "base": 2,
+    "fuel": "2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:ablative-nozzle",
+   "cardId": "thruster-01",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "V",
+   "name": "Ablative Nozzle",
+   "mass": 0,
+   "radHard": 8,
+   "thrust": {
+    "base": 3,
+    "fuel": "2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:de-laval-nozzle",
+   "cardId": "thruster-02",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "M",
+   "name": "De Laval Nozzle",
+   "mass": 0,
+   "radHard": 6,
+   "thrust": {
+    "base": 5,
+    "fuel": "4",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 2,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:magnetic-nozzle",
+   "cardId": "thruster-02",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "M",
+   "name": "Magnetic Nozzle",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": {
+    "base": 3,
+    "fuel": "1",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 3,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:dumbo",
+   "cardId": "thruster-03",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "S",
+   "name": "Dumbo",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": {
+    "base": 6,
+    "fuel": "5",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:timberwind",
+   "cardId": "thruster-03",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "S",
+   "name": "Timberwind",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": {
+    "base": 5,
+    "fuel": "3",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:hall-effect",
+   "cardId": "thruster-04",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "C",
+   "name": "Hall Effect",
+   "mass": 2,
+   "radHard": 5,
+   "thrust": {
+    "base": 3,
+    "fuel": "2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:ion-drive",
+   "cardId": "thruster-04",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "C",
+   "name": "Ion Drive",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": {
+    "base": 2,
+    "fuel": "1/2",
+    "fuelType": "water",
+    "bonusPivots": 1,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:mass-driver",
+   "cardId": "thruster-05",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "M",
+   "name": "Mass Driver",
+   "mass": 3,
+   "radHard": 8,
+   "thrust": {
+    "base": 4,
+    "fuel": "3",
+    "fuelType": "dirt",
+    "bonusPivots": 0,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:mpd-t-wave",
+   "cardId": "thruster-05",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "M",
+   "name": "MPD T-wave",
+   "mass": 1,
+   "radHard": 9,
+   "thrust": {
+    "base": 2,
+    "fuel": "1/2",
+    "fuelType": "dirt",
+    "bonusPivots": 0,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:metastable-helium",
+   "cardId": "thruster-06",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "V",
+   "name": "Metastable Helium",
+   "mass": 1,
+   "radHard": 0,
+   "thrust": {
+    "base": 5,
+    "fuel": "1",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:n-6li-microfission",
+   "cardId": "thruster-06",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "V",
+   "name": "n-6Li Microfission",
+   "mass": 1,
+   "radHard": 8,
+   "thrust": {
+    "base": 5,
+    "fuel": "1/2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:monoatomic-plug-nozzle",
+   "cardId": "thruster-07",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "M",
+   "name": "Monoatomic Plug Nozzle",
+   "mass": 0,
+   "radHard": 6,
+   "thrust": {
+    "base": 4,
+    "fuel": "3",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:vortex-confined-nozzle",
+   "cardId": "thruster-07",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "M",
+   "name": "Vortex Confined Nozzle",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": {
+    "base": 4,
+    "fuel": "2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:photon-heliogyro",
+   "cardId": "thruster-08",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "C",
+   "name": "Photon Heliogyro",
+   "mass": 0,
+   "radHard": 1,
+   "thrust": {
+    "base": 0,
+    "fuel": "0",
+    "fuelType": "water",
+    "bonusPivots": 1,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "Aerobrake decommission. Immune to Flare & Belt Rolls.",
+   "effects": {
+    "aerobrakeBurnup": true
+   }
+  },
+  {
+   "id": "thruster:electric-sail",
+   "cardId": "thruster-08",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "C",
+   "name": "Electric Sail",
+   "mass": 0,
+   "radHard": 2,
+   "thrust": {
+    "base": 2,
+    "fuel": "0",
+    "fuelType": "water",
+    "bonusPivots": 1,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "Aerobrake decommission. Immune to Flare & Belt Rolls.",
+   "effects": {
+    "aerobrakeBurnup": true
+   }
+  },
+  {
+   "id": "thruster:photon-kite-sail",
+   "cardId": "thruster-09",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "C",
+   "name": "Photon Kite Sail",
+   "mass": 0,
+   "radHard": 0,
+   "thrust": {
+    "base": 0,
+    "fuel": "0",
+    "fuelType": "water",
+    "bonusPivots": 1,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "Aerobrake decommission. Immune to Flare & Belt Rolls.",
+   "effects": {
+    "aerobrakeBurnup": true
+   }
+  },
+  {
+   "id": "thruster:mag-sail",
+   "cardId": "thruster-09",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "C",
+   "name": "Mag Sail",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": {
+    "base": 1,
+    "fuel": "0",
+    "fuelType": "water",
+    "bonusPivots": 1,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "Aerobrake decommission. Each Radiation Belt entered = Bonus Burn.",
+   "effects": {
+    "aerobrakeBurnup": true
+   }
+  },
+  {
+   "id": "thruster:ponderomotive-vasimr",
+   "cardId": "thruster-10",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "V",
+   "name": "Ponderomotive VASIMR",
+   "mass": 1,
+   "radHard": 4,
+   "thrust": {
+    "base": 3,
+    "fuel": "1",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:pulsed-plasmoid",
+   "cardId": "thruster-10",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "V",
+   "name": "Pulsed Plasmoid",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": {
+    "base": 3,
+    "fuel": "1",
+    "fuelType": "dirt",
+    "bonusPivots": 0,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:pulsed-inductive",
+   "cardId": "thruster-11",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "C",
+   "name": "Pulsed Inductive",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": {
+    "base": 4,
+    "fuel": "2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:dual-stage-4-grid",
+   "cardId": "thruster-11",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "C",
+   "name": "Dual-Stage 4-Grid",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": {
+    "base": 2,
+    "fuel": "1/3",
+    "fuelType": "water",
+    "bonusPivots": 1,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:re-solar-moth",
+   "cardId": "thruster-12",
+   "deck": "thruster",
+   "side": "white",
+   "spectral": "D",
+   "name": "Re Solar Moth",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": {
+    "base": 3,
+    "fuel": "4",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 2,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "thruster:colliding-beam-h-b-fusion",
+   "cardId": "thruster-12",
+   "deck": "thruster",
+   "side": "black",
+   "spectral": "D",
+   "name": "Colliding Beam H-B Fusion",
+   "mass": 2,
+   "radHard": 5,
+   "thrust": {
+    "base": 3,
+    "fuel": "1/10",
+    "fuelType": "water",
+    "bonusPivots": 1,
+    "afterburn": 2,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:blackbody-pumped-laser",
+   "cardId": "robonaut-01",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "S",
+   "name": "Blackbody-Pumped Laser",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 2,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:fissile-aerosol-laser",
+   "cardId": "robonaut-01",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "S",
+   "name": "Fissile Aerosol Laser",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 2,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:cat-fusion-z-pinch-torch",
+   "cardId": "robonaut-02",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "D",
+   "name": "Cat Fusion Z-pinch Torch",
+   "mass": 0,
+   "radHard": 2,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 2,
+    "platforms": [
+     "buggy"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:h-b-cat-inertial",
+   "cardId": "robonaut-02",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "D",
+   "name": "H-B Cat Inertial",
+   "mass": 2,
+   "radHard": 2,
+   "thrust": {
+    "base": 4,
+    "fuel": "1/3",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 0,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:flywheel-tractor",
+   "cardId": "robonaut-03",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "D",
+   "name": "Flywheel Tractor",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 3,
+    "platforms": [
+     "buggy"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:electrophoretic-sandworm",
+   "cardId": "robonaut-03",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "D",
+   "name": "Electrophoretic Sandworm",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 1,
+    "platforms": [
+     "buggy"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:free-electron-laser",
+   "cardId": "robonaut-04",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "S",
+   "name": "Free Electron Laser",
+   "mass": 2,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 1,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:wakefield-e-beam",
+   "cardId": "robonaut-04",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "S",
+   "name": "Wakefield e-Beam",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": {
+    "base": 4,
+    "fuel": "2",
+    "fuelType": "dirt",
+    "bonusPivots": 0,
+    "afterburn": 2,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 1,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:kuck-mosquito",
+   "cardId": "robonaut-05",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "D",
+   "name": "Kuck Mosquito",
+   "mass": 0,
+   "radHard": 6,
+   "thrust": {
+    "base": 10,
+    "fuel": "8",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 2,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 3,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:ablative-laser",
+   "cardId": "robonaut-05",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "D",
+   "name": "Ablative Laser",
+   "mass": 0,
+   "radHard": 6,
+   "thrust": {
+    "base": 3,
+    "fuel": "1",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 3,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": {
+    "value": 2,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:met-steamer",
+   "cardId": "robonaut-06",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "C",
+   "name": "MET Steamer",
+   "mass": 1,
+   "radHard": 4,
+   "thrust": {
+    "base": 5,
+    "fuel": "4",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 2,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:nanobot",
+   "cardId": "robonaut-06",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "C",
+   "name": "Nanobot",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 1,
+    "platforms": [
+     "buggy"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:neutral-beam",
+   "cardId": "robonaut-07",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "S",
+   "name": "Neutral Beam",
+   "mass": 2,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 2,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:d-d-fusion-inertial",
+   "cardId": "robonaut-07",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "S",
+   "name": "D-D Fusion Inertial",
+   "mass": 1,
+   "radHard": 4,
+   "thrust": {
+    "base": 3,
+    "fuel": "1/2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": false
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 1,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 2
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:nuclear-drill",
+   "cardId": "robonaut-08",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "D",
+   "name": "Nuclear Drill",
+   "mass": 1,
+   "radHard": 6,
+   "thrust": {
+    "base": 5,
+    "fuel": "4",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 3,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:helical-railgun",
+   "cardId": "robonaut-08",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "D",
+   "name": "Helical Railgun",
+   "mass": 2,
+   "radHard": 8,
+   "thrust": {
+    "base": 5,
+    "fuel": "4",
+    "fuelType": "dirt",
+    "bonusPivots": 0,
+    "afterburn": null,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 0,
+    "platforms": [
+     "missile",
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:phase-locked-diode-laser",
+   "cardId": "robonaut-09",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "C",
+   "name": "Phase-Locked Diode Laser",
+   "mass": 1,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 3,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:lorentz-propelled-microprobe",
+   "cardId": "robonaut-09",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "C",
+   "name": "Lorentz-Propelled Microprobe",
+   "mass": 0,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 3,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "NANITES: One re-roll if fail 1 or more size rolls.",
+   "effects": {
+    "reroll": true
+   }
+  },
+  {
+   "id": "robonaut:rock-splitter",
+   "cardId": "robonaut-10",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "V",
+   "name": "Rock Splitter",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 4,
+    "platforms": [
+     "buggy"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:magbeam",
+   "cardId": "robonaut-10",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "V",
+   "name": "MagBeam",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": {
+    "base": 4,
+    "fuel": "1",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": true,
+   "airEater": false,
+   "isru": {
+    "value": 3,
+    "platforms": [
+     "missile",
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "-1 ISRU, +3 thrust if pushed by Powersat.",
+   "effects": {
+    "pushedThrust": 3,
+    "pushedIsru": -1
+   }
+  },
+  {
+   "id": "robonaut:solar-pumped-mhd-exciplex-laser",
+   "cardId": "robonaut-11",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "C",
+   "name": "Solar-Pumped MHD Exciplex Laser",
+   "mass": 3,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 2,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 2
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:quantum-cascade-laser",
+   "cardId": "robonaut-11",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "C",
+   "name": "Quantum Cascade Laser",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 0,
+    "platforms": [
+     "raygun"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:tungsten-resistojet",
+   "cardId": "robonaut-12",
+   "deck": "robonaut",
+   "side": "white",
+   "spectral": "M",
+   "name": "Tungsten Resistojet",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": {
+    "base": 5,
+    "fuel": "4",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 1,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 3,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "robonaut:mitee-arcjet",
+   "cardId": "robonaut-12",
+   "deck": "robonaut",
+   "side": "black",
+   "spectral": "M",
+   "name": "MITEE Arcjet",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": {
+    "base": 4,
+    "fuel": "2",
+    "fuelType": "water",
+    "bonusPivots": 0,
+    "afterburn": 2,
+    "push": true
+   },
+   "solar": false,
+   "airEater": false,
+   "isru": {
+    "value": 1,
+    "platforms": [
+     "missile"
+    ]
+   },
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:atomic-layer-deposition",
+   "cardId": "refinery-01",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "V",
+   "name": "Atomic Layer Deposition",
+   "mass": 2,
+   "radHard": 2,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:ilmenite-semiconductor-film",
+   "cardId": "refinery-01",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "V",
+   "name": "Ilmenite Semiconductor Film",
+   "mass": 2,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "POWER GIRDLE: If used to industrialize a non-atmospheric site of size 8+, you permanently gain the Powersat faction privilege.",
+   "effects": {}
+  },
+  {
+   "id": "refinery:basalt-fiber-spinning",
+   "cardId": "refinery-02",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "S",
+   "name": "Basalt Fiber Spinning",
+   "mass": 3,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:von-neumann-santa-claus-machine",
+   "cardId": "refinery-02",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "S",
+   "name": "Von Neumann Santa Claus Machine",
+   "mass": 2,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "DIVINING NUBOTS: -1 ISRU for Colocated ISRU platform.",
+   "effects": {
+    "isruModifier": -1
+   }
+  },
+  {
+   "id": "refinery:cvd-molding",
+   "cardId": "refinery-03",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "M",
+   "name": "CVD Molding",
+   "mass": 3,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:carbonyl-volatilization",
+   "cardId": "refinery-03",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "M",
+   "name": "Carbonyl Volatilization",
+   "mass": 2,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "THORIUM BREEDER: -3 to Colocated size rolls on S Sites.",
+   "effects": {
+    "sizeRollModifier": {
+     "value": -3,
+     "spectral": "S"
+    }
+   }
+  },
+  {
+   "id": "refinery:carbo-chlorination",
+   "cardId": "refinery-04",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "V",
+   "name": "Carbo-Chlorination",
+   "mass": 2,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:solar-carbotherm",
+   "cardId": "refinery-04",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "V",
+   "name": "Solar Carbotherm",
+   "mass": 2,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "ARCOLOGY: Decommissioning of a robonaut is not needed when this is used to industrialize in the zones Mercury, Venus, Earth",
+   "effects": {}
+  },
+  {
+   "id": "refinery:electroforming",
+   "cardId": "refinery-05",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "M",
+   "name": "Electroforming",
+   "mass": 3,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:impact-mold-sinter",
+   "cardId": "refinery-05",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "M",
+   "name": "Impact Mold Sinter",
+   "mass": 3,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "FOAMED NICKEL: -1 to Colocated size rolls.",
+   "effects": {
+    "sizeRollModifier": {
+     "value": -1
+    }
+   }
+  },
+  {
+   "id": "refinery:fluidized-bed",
+   "cardId": "refinery-06",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "V",
+   "name": "Fluidized Bed",
+   "mass": 3,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:atmospheric-scoop",
+   "cardId": "refinery-06",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "V",
+   "name": "Atmospheric Scoop",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "SCOOP: If operational, this card makes adjacent or colocated aerostat sites into [2 hydration]",
+   "effects": {}
+  },
+  {
+   "id": "refinery:foamglass-sintering",
+   "cardId": "refinery-07",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "D",
+   "name": "Foamglass Sintering",
+   "mass": 3,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:laser-heated-pedestal-growth",
+   "cardId": "refinery-07",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "D",
+   "name": "Laser-Heated Pedestal Growth",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "SUPERLENS: -1 to all Colocated raygun size rolls.",
+   "effects": {
+    "sizeRollModifier": {
+     "value": -1,
+     "platform": "raygun"
+    }
+   }
+  },
+  {
+   "id": "refinery:froth-flotation",
+   "cardId": "refinery-08",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "D",
+   "name": "Froth Flotation",
+   "mass": 3,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:femtochemistry",
+   "cardId": "refinery-08",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "D",
+   "name": "Femtochemistry",
+   "mass": 2,
+   "radHard": 8,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "SCAVENGING: If Colocated, doubles FTs during site refuel.",
+   "effects": {}
+  },
+  {
+   "id": "refinery:isru-sabatier",
+   "cardId": "refinery-09",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "V",
+   "name": "ISRU Sabatier",
+   "mass": 3,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:biophytolytic-algal-farm",
+   "cardId": "refinery-09",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "V",
+   "name": "Biophytolytic Algal Farm",
+   "mass": 3,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "COMET LICHEN: -2 to Colocated size rolls on D Sites.",
+   "effects": {
+    "sizeRollModifier": {
+     "value": -2,
+     "spectral": "D"
+    }
+   }
+  },
+  {
+   "id": "refinery:in-situ-leaching",
+   "cardId": "refinery-10",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "D",
+   "name": "In-Situ Leaching",
+   "mass": 3,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:termite-nest",
+   "cardId": "refinery-10",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "D",
+   "name": "Termite Nest",
+   "mass": 1,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "MINE REVIVAL: As an op, remove a busted disk and place Claim on a Colocated Site of Size 2+.",
+   "effects": {}
+  },
+  {
+   "id": "refinery:magma-electrolysis",
+   "cardId": "refinery-11",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "V",
+   "name": "Magma Electrolysis",
+   "mass": 3,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:ionosphere-lasing",
+   "cardId": "refinery-11",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "V",
+   "name": "Ionosphere Lasing",
+   "mass": 2,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "IONOSAT: If used to industrialize an Atmospheric Site, permanently gain the Powersat faction privilege.",
+   "effects": {}
+  },
+  {
+   "id": "refinery:supercritical-drying",
+   "cardId": "refinery-12",
+   "deck": "refinery",
+   "side": "white",
+   "spectral": "H",
+   "name": "Supercritical Drying",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "refinery:solid-flame",
+   "cardId": "refinery-12",
+   "deck": "refinery",
+   "side": "black",
+   "spectral": "H",
+   "name": "Solid Flame",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "JELLYBOTS: Colocated industrialization is a free action.",
+   "effects": {}
+  },
+  {
+   "id": "reactor:cermet-nerva-fission",
+   "cardId": "reactor-01",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "S",
+   "name": "Cermet NERVA Fission",
+   "mass": 1,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 3,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:pulsed-ntr-fission",
+   "cardId": "reactor-01",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "S",
+   "name": "Pulsed NTR Fission",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 5
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/4"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:d-d-fusion-magneto-inertial",
+   "cardId": "reactor-02",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "D",
+   "name": "D-D Fusion Magneto-Inertial",
+   "mass": 1,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 2,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:h-b-fusion-reciprocating-plasmoid",
+   "cardId": "reactor-02",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "D",
+   "name": "H-B Fusion Reciprocating Plasmoid",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 3
+   },
+   "modifier": {
+    "thrust": 4,
+    "fuel": "1/2"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:d-t-fusion-tokamak",
+   "cardId": "reactor-03",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "H",
+   "name": "D-T Fusion Tokamak",
+   "mass": 3,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 2
+   },
+   "modifier": {
+    "thrust": 3,
+    "fuel": "1/2"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:antimatter-gdm",
+   "cardId": "reactor-03",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "H",
+   "name": "Antimatter GDM",
+   "mass": 0,
+   "radHard": 9,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 3
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/4"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:d-t-gun-fusion",
+   "cardId": "reactor-04",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "H",
+   "name": "D-T Gun Fusion",
+   "mass": 1,
+   "radHard": 9,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/4"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:macron-blowpipe-fusion",
+   "cardId": "reactor-04",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "H",
+   "name": "Macron Blowpipe Fusion",
+   "mass": 0,
+   "radHard": 10,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/10"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:lyman-alpha-trap",
+   "cardId": "reactor-05",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "S",
+   "name": "Lyman Alpha Trap",
+   "mass": 2,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": -2,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:free-radical-hydrogen-trap",
+   "cardId": "reactor-05",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "S",
+   "name": "Free Radical Hydrogen Trap",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/2"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:metallic-hydrogen",
+   "cardId": "reactor-06",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "V",
+   "name": "Metallic Hydrogen",
+   "mass": 0,
+   "radHard": 2,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 2
+   },
+   "modifier": {
+    "thrust": 4,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:fission-augmented-d-t-inertial-fusion",
+   "cardId": "reactor-06",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "V",
+   "name": "Fission-Augmented D-T Inertial Fusion",
+   "mass": 1,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 2
+   },
+   "modifier": {
+    "thrust": 7,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:mini-mag-rf-paul-trap",
+   "cardId": "reactor-07",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "C",
+   "name": "Mini-Mag RF Paul Trap",
+   "mass": 1,
+   "radHard": 2,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": -3,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": "SCOOP: -2 ISRU for Colocated ISRU platforms at Aerostat Sites.",
+   "effects": {
+    "aerostatIsruModifier": -2
+   }
+  },
+  {
+   "id": "reactor:ultracold-neutrons",
+   "cardId": "reactor-07",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "C",
+   "name": "Ultracold Neutrons",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "SCOOP: -2 ISRU for Colocated ISRU platforms at Aerostat Sites.",
+   "effects": {
+    "aerostatIsruModifier": -2
+   }
+  },
+  {
+   "id": "reactor:pebble-bed-fission",
+   "cardId": "reactor-08",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "S",
+   "name": "Pebble Bed Fission",
+   "mass": 1,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 4,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:vcr-light-bulb-fission",
+   "cardId": "reactor-08",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "S",
+   "name": "VCR Light Bulb Fission",
+   "mass": 0,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 2,
+    "fuel": "1/2"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:penning-trap",
+   "cardId": "reactor-09",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "H",
+   "name": "Penning Trap",
+   "mass": 2,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:3he-d-fusion-mirror-cell",
+   "cardId": "reactor-09",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "H",
+   "name": "3He-D Fusion Mirror Cell",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/4"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:project-orion",
+   "cardId": "reactor-10",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "S",
+   "name": "Project Orion",
+   "mass": 6,
+   "radHard": 8,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 7,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:project-valkyrie",
+   "cardId": "reactor-10",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "S",
+   "name": "Project Valkyrie",
+   "mass": 1,
+   "radHard": 9,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 3
+   },
+   "modifier": {
+    "thrust": 8,
+    "fuel": "1/4"
+   },
+   "radiator": null,
+   "ability": "When activated, Decommission colocated cards with Rad-Hard <4.",
+   "effects": {
+    "decommissionBelowRadHard": 4
+   }
+  },
+  {
+   "id": "reactor:rubbia-thin-film-fission-hohlraum",
+   "cardId": "reactor-11",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "M",
+   "name": "Rubbia Thin Film Fission Hohlraum",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/2"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:positronium-bottle",
+   "cardId": "reactor-11",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "M",
+   "name": "Positronium Bottle",
+   "mass": 0,
+   "radHard": 9,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/2"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:supercritical-water-fission",
+   "cardId": "reactor-12",
+   "deck": "reactor",
+   "side": "white",
+   "spectral": "V",
+   "name": "Supercritical Water Fission",
+   "mass": 1,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 2
+   },
+   "modifier": {
+    "thrust": 3,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "reactor:h-6li-fusor",
+   "cardId": "reactor-12",
+   "deck": "reactor",
+   "side": "black",
+   "spectral": "V",
+   "name": "H-6Li Fusor",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ]
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 2,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:amtec-thermoelectric",
+   "cardId": "generator-01",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "C",
+   "name": "AMTEC Thermoelectric",
+   "mass": 1,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:jtec-h2-thermoelectric",
+   "cardId": "generator-01",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "C",
+   "name": "JTEC H2 Thermoelectric",
+   "mass": 1,
+   "radHard": 4,
+   "thrust": null,
+   "solar": true,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:brayton-turbine",
+   "cardId": "generator-02",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "C",
+   "name": "Brayton Turbine",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 2
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:o-meara-lsp-paralens",
+   "cardId": "generator-02",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "C",
+   "name": "O'Meara LSP Paralens",
+   "mass": 0,
+   "radHard": 10,
+   "thrust": null,
+   "solar": true,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 0,
+    "fuel": "1/2"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:cascade-photovoltaic",
+   "cardId": "generator-03",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "C",
+   "name": "Cascade Photovoltaic",
+   "mass": 3,
+   "radHard": 1,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:buckyball-c60-photovoltaic",
+   "cardId": "generator-03",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "C",
+   "name": "Buckyball C60 Photovoltaic",
+   "mass": 2,
+   "radHard": 3,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:cascade-thermoacoustic",
+   "cardId": "generator-04",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "V",
+   "name": "Cascade Thermoacoustic",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿"
+    ],
+    "therms": 2
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:dusty-plasma-mhd",
+   "cardId": "generator-04",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "V",
+   "name": "Dusty Plasma MHD",
+   "mass": 1,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:catalyzed-fission-scintillator",
+   "cardId": "generator-05",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "D",
+   "name": "Catalyzed Fission Scintillator",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:diamonoid-electro-dynamic-tether",
+   "cardId": "generator-05",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "D",
+   "name": "Diamonoid Electro-Dynamic Tether",
+   "mass": 2,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:ericsson-engine",
+   "cardId": "generator-06",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "C",
+   "name": "Ericsson Engine",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:nanocomposite-thermoelectric",
+   "cardId": "generator-06",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "C",
+   "name": "Nanocomposite Thermoelectric",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:flywheel-compulsator",
+   "cardId": "generator-07",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Flywheel Compulsator",
+   "mass": 4,
+   "radHard": 4,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:superconducting-adductor",
+   "cardId": "generator-07",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Superconducting Adductor",
+   "mass": 1,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:h2-o2-fuel-cell",
+   "cardId": "generator-08",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "C",
+   "name": "H2-O2 Fuel Cell",
+   "mass": 4,
+   "radHard": 4,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:microbial-fuel-cell",
+   "cardId": "generator-08",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "C",
+   "name": "Microbial Fuel Cell",
+   "mass": 2,
+   "radHard": 5,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:in-core-thermionic",
+   "cardId": "generator-09",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "S",
+   "name": "In-Core Thermionic",
+   "mass": 0,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 2
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:z-pinch-microfission",
+   "cardId": "generator-09",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "S",
+   "name": "Z-Pinch Microfission",
+   "mass": 2,
+   "radHard": 9,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": {
+    "thrust": 4,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:magnetoshell-plasma-parachute",
+   "cardId": "generator-10",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "S",
+   "name": "Magnetoshell Plasma Parachute",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": -2,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": "This stack can safely enter aerobrakes. Cannot be used to support Bernals or during industrialization.",
+   "effects": {
+    "noIndustrialize": true
+   }
+  },
+  {
+   "id": "generator:granular-rainbow-corral",
+   "cardId": "generator-10",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "S",
+   "name": "Granular Rainbow Corral",
+   "mass": 0,
+   "radHard": 10,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": "This stack can safely enter aerobrakes.",
+   "effects": {}
+  },
+  {
+   "id": "generator:marx-capacitor-bank",
+   "cardId": "generator-11",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Marx Capacitor Bank",
+   "mass": 1,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:casimir-battery",
+   "cardId": "generator-11",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Casimir Battery",
+   "mass": 0,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:optoelectric-nuclear-battery",
+   "cardId": "generator-12",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "V",
+   "name": "Optoelectric Nuclear Battery",
+   "mass": 2,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 2
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:nuclear-pumped-excimer-flashlamp",
+   "cardId": "generator-12",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "V",
+   "name": "Nuclear-Pumped Excimer Flashlamp",
+   "mass": 0,
+   "radHard": 8,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 3
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:photon-tether-rectenna",
+   "cardId": "generator-13",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "V",
+   "name": "Photon Tether Rectenna",
+   "mass": 2,
+   "radHard": 2,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": -1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:palmer-lsp-aerosol-lens",
+   "cardId": "generator-13",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "V",
+   "name": "Palmer LSP Aerosol Lens",
+   "mass": 0,
+   "radHard": 10,
+   "thrust": null,
+   "solar": true,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:radioisotope-stirling",
+   "cardId": "generator-14",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Radioisotope Stirling",
+   "mass": 3,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": -2,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:triggered-decay-nuclear-battery",
+   "cardId": "generator-14",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Triggered Decay Nuclear Battery",
+   "mass": 1,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:rankine-mhd",
+   "cardId": "generator-15",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Rankine MHD",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "∿",
+     "💣"
+    ],
+    "therms": 2
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:mhd-open-cycle",
+   "cardId": "generator-15",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "M",
+   "name": "MHD Open-Cycle",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": true,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:rankine-solar-dynamic",
+   "cardId": "generator-16",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "D",
+   "name": "Rankine Solar Dynamic",
+   "mass": 2,
+   "radHard": 4,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:rankine-multiphase",
+   "cardId": "generator-16",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "D",
+   "name": "Rankine Multiphase",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "⟛",
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [
+     "X",
+     "∿",
+     "💣"
+    ],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:solar-stirling",
+   "cardId": "generator-17",
+   "deck": "generator",
+   "side": "white",
+   "spectral": "C",
+   "name": "Solar Stirling",
+   "mass": 3,
+   "radHard": 5,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 1
+   },
+   "modifier": null,
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "generator:thermo-photovoltaic",
+   "cardId": "generator-17",
+   "deck": "generator",
+   "side": "black",
+   "spectral": "C",
+   "name": "Thermo-Photovoltaic",
+   "mass": 2,
+   "radHard": 4,
+   "thrust": null,
+   "solar": true,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [
+     "e"
+    ],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": {
+    "thrust": 1,
+    "fuel": "1/1"
+   },
+   "radiator": null,
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:bubble-membrane",
+   "cardId": "radiator-01",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "C",
+   "name": "Bubble Membrane",
+   "mass": 0,
+   "radHard": 1,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 1,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 0,
+     "therms": 2
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:electrostatic-membrane",
+   "cardId": "radiator-01",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "C",
+   "name": "Electrostatic Membrane",
+   "mass": 0,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 3,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 2,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:dielectric-x-ray-window",
+   "cardId": "radiator-02",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "D",
+   "name": "Dielectric X-Ray Window",
+   "mass": 4,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 4,
+     "radHard": 7,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 5,
+     "radHard": 7,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:graphene-crystal-x-ray-mirror",
+   "cardId": "radiator-02",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "D",
+   "name": "Graphene Crystal X-Ray Mirror",
+   "mass": 0,
+   "radHard": 7,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 7,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 7,
+     "therms": 2
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:ether-charged-dust",
+   "cardId": "radiator-03",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "M",
+   "name": "ETHER Charged Dust",
+   "mass": 1,
+   "radHard": 1,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 1,
+     "radHard": 1,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 2,
+     "radHard": 1,
+     "therms": 2
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:curie-point",
+   "cardId": "radiator-03",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Curie Point",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 5,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 3,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:li-heatsink-fountain",
+   "cardId": "radiator-04",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "S",
+   "name": "Li Heatsink Fountain",
+   "mass": 2,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 2,
+     "radHard": 6,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 3,
+     "radHard": 6,
+     "therms": 5
+    }
+   },
+   "ability": "[Heavy] Switch to light side after 1st use.",
+   "effects": {
+    "heavyOneUse": true
+   }
+  },
+  {
+   "id": "radiator:thermochemical-heatsink-fountain",
+   "cardId": "radiator-04",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "S",
+   "name": "Thermochemical Heatsink Fountain",
+   "mass": 1,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 1,
+     "radHard": 6,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 2,
+     "radHard": 6,
+     "therms": 6
+    }
+   },
+   "ability": "[Heavy] Switch to light side after 1st use.",
+   "effects": {
+    "heavyOneUse": true
+   }
+  },
+  {
+   "id": "radiator:magnetocaloric-refrigerator",
+   "cardId": "radiator-05",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "S",
+   "name": "Magnetocaloric Refrigerator",
+   "mass": 2,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [
+     "e"
+    ],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 2,
+     "radHard": 6,
+     "therms": 3
+    },
+    "heavy": {
+     "mass": 3,
+     "radHard": 6,
+     "therms": 4
+    }
+   },
+   "ability": "This card can cool its own supports.",
+   "effects": {
+    "selfCooling": true
+   }
+  },
+  {
+   "id": "radiator:nuclear-fuel-spin-polarizer",
+   "cardId": "radiator-05",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "S",
+   "name": "Nuclear Fuel Spin Polarizer",
+   "mass": 0,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 5,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 4,
+     "therms": 2
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:microtube-array",
+   "cardId": "radiator-06",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "C",
+   "name": "Microtube Array",
+   "mass": 2,
+   "radHard": 1,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 2,
+     "radHard": 1,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 3,
+     "radHard": 0,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:marangoni-flow",
+   "cardId": "radiator-06",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "C",
+   "name": "Marangoni Flow",
+   "mass": 0,
+   "radHard": 2,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 2,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 1,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:mo-li-heat-pipe",
+   "cardId": "radiator-07",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Mo / Li Heat Pipe",
+   "mass": 1,
+   "radHard": 2,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 1,
+     "radHard": 2,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 2,
+     "radHard": 1,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:tin-droplet",
+   "cardId": "radiator-07",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Tin Droplet",
+   "mass": 0,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 3,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 2,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:qu-tube",
+   "cardId": "radiator-08",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Qu Tube",
+   "mass": 1,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 1,
+     "radHard": 4,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 4,
+     "radHard": 2,
+     "therms": 2
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:andr-in-dream-pipe",
+   "cardId": "radiator-08",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "M",
+   "name": "ANDR / In Dream Pipe",
+   "mass": 0,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 3,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 2,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:ss-nak-pumped-loop",
+   "cardId": "radiator-09",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "M",
+   "name": "SS / NaK Pumped Loop",
+   "mass": 2,
+   "radHard": 1,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 2,
+     "radHard": 1,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 4,
+     "radHard": 0,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:hula-hoop",
+   "cardId": "radiator-09",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Hula-Hoop",
+   "mass": 1,
+   "radHard": 6,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 1,
+     "radHard": 6,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 2,
+     "radHard": 6,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:salt-cooled-reflux-tube",
+   "cardId": "radiator-10",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "C",
+   "name": "Salt-Cooled Reflux Tube",
+   "mass": 3,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 3,
+     "radHard": 4,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 4,
+     "radHard": 4,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:buckytube-filament",
+   "cardId": "radiator-10",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "C",
+   "name": "Buckytube Filament",
+   "mass": 0,
+   "radHard": 4,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 0,
+     "radHard": 4,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 1,
+     "radHard": 3,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:steel-pb-bi-pumped-loop",
+   "cardId": "radiator-11",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Steel / Pb-Bi Pumped Loop",
+   "mass": 2,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 2,
+     "radHard": 3,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 4,
+     "radHard": 2,
+     "therms": 2
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:pulsating-heat-pipe",
+   "cardId": "radiator-11",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Pulsating Heat Pipe",
+   "mass": 1,
+   "radHard": 1,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 1,
+     "radHard": 1,
+     "therms": 2
+    },
+    "heavy": {
+     "mass": 2,
+     "radHard": 1,
+     "therms": 4
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:ti-k-heat-pipe",
+   "cardId": "radiator-12",
+   "deck": "radiator",
+   "side": "white",
+   "spectral": "M",
+   "name": "Ti / K Heat Pipe",
+   "mass": 2,
+   "radHard": 3,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 2,
+     "radHard": 3,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 4,
+     "radHard": 2,
+     "therms": 2
+    }
+   },
+   "ability": null,
+   "effects": {}
+  },
+  {
+   "id": "radiator:flux-pinned-superthermal",
+   "cardId": "radiator-12",
+   "deck": "radiator",
+   "side": "black",
+   "spectral": "M",
+   "name": "Flux-Pinned Superthermal",
+   "mass": 1,
+   "radHard": 5,
+   "thrust": null,
+   "solar": false,
+   "airEater": false,
+   "isru": null,
+   "provides": {
+    "generator": [],
+    "reactor": []
+   },
+   "requires": {
+    "generator": [],
+    "reactor": [],
+    "therms": 0
+   },
+   "modifier": null,
+   "radiator": {
+    "light": {
+     "mass": 1,
+     "radHard": 5,
+     "therms": 1
+    },
+    "heavy": {
+     "mass": 2,
+     "radHard": 5,
+     "therms": 3
+    }
+   },
+   "ability": null,
+   "effects": {}
+  }
+ ]
+}

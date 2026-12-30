@@ -6,7 +6,10 @@ module.exports = (_, argv = {}) => {
 
   return {
     mode,
-    entry: './src/index.js',
+    entry: {
+      main: './src/index.js',
+      stack: './src/stack/index.js',
+    },
     output: {
       filename: '[name].bundle.js',
       chunkFilename: '[name].bundle.js',

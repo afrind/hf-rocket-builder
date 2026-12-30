@@ -1,0 +1,27 @@
+,,,,Pohon,,,,,,,Vyžadované podpory ,,,,,,
+Meno,Spektrálny,Hmotnosť,Radiačná,Ťah,Spotreba ,Typ,Bonusový,Prídavné,Postrčiteľnosť,Solaárne ,,,,,,,
+,typ,,odolnosť,, paliva,paliva,obrat,spalovanie,,napájanie,⟛ Generator,e Generator,X Reaktor,∿ Reaktor,💣 Reaktor,Thermi,Ability
+Abalativní deska ,V,1,7,2,2,Voda,0,1,TRUE,FALSE,FALSE,FALSE,TRUE,FALSE,TRUE,,
+Abalativní tryska,,0,8,3,2,Voda,0,1,TRUE,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE,,
+Lavalova dýza,M,0,6,5,4,Voda,0,2,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,,
+Magnetická tryska,,0,5,3,1,Voda,0,3,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,,
+Dumbo,S,0,7,6,5,Voda,0,1,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,,
+Timberwind,,0,7,5,3,Voda,0,1,FALSE,FALSE,FALSE,FALSE,TRUE,TRUE,TRUE,,
+Halluv motor,C,2,5,3,2,Voda,0,,TRUE,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE,,
+Iontový motor,,1,5,2,1/2,Voda,1,1,TRUE,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE,,
+Elektromagnetický katapult,M,3,8,4,3,Regolit,0,,TRUE,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,,
+Postupná MPD vlna,,1,9,2,1/2,Regolit,0,,TRUE,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,,
+Metastabilné hélium ,V,1,0,5,1,Voda,0,1,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,FALSE,1,
+Mikroštepení lithia 6Li,,1,8,5,1/2,Voda,0,1,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,FALSE,1,
+Tryska s usměrňovačem,M,0,6,4,3,Voda,0,1,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,,
+Vírové udržení,,0,7,4,2,Voda,0,1,FALSE,FALSE,FALSE,FALSE,FALSE,TRUE,FALSE,1,
+Segmentová sluneční plachetnice,C,0,1,0,0,Voda,1,,TRUE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,,"Vyřazení, Imúní vuči hodum na sluneční erupci a radiační pási "
+Elektrická plachetnice ,,0,2,2,0,Voda,1,,TRUE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,,"Vyřazení, Imúní vuči hodum na sluneční erupci a radiační pási "
+Čtvercová sluneční plachetnice ,C,0,0,0,0,Voda,1,,TRUE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,,"Vyřazení, Imúní vuči hodum na sluneční erupci a radiační pási "
+Magnetická plachetnice ,,0,4,1,0,Voda,1,,TRUE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,,"Vyřazení, Imúní vuči hodum na sluneční erupci a radiační pási "
+VASIMR,V,1,4,3,1,Voda,0,1,TRUE,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,,
+Pulzní plazmoid ,,1,5,3,1,Regolit,0,,TRUE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,,
+Pulzní buzení,C,1,5,4,2,Voda,0,,TRUE,FALSE,TRUE,FALSE,FALSE,FALSE,FALSE,,
+DS4G,,0,5,2,1/3,Voda,1,,TRUE,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE,,
+Solární mura,D,0,5,3,4,Voda,0,2,TRUE,TRUE,FALSE,FALSE,FALSE,FALSE,FALSE,,
+Borovodíková fúze,,2,5,3,1/10,Voda,1,2,FALSE,FALSE,FALSE,TRUE,FALSE,FALSE,FALSE,1,
