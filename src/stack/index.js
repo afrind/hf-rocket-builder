@@ -392,7 +392,8 @@ function App() {
     e('header', {className: 'App-header'},
       e('h1', null, 'High Frontier 4 All: stack builder'),
       e('span', {className: 'muted'}, 'Core patent decks. Check support chains and dry thrust triangles.'),
-      e('a', {href: './'}, 'Mission planner')),
+      e('a', {href: './'}, 'Mission planner'),
+      e('a', {href: './game.html'}, 'Rocket Builder')),
     e('main', {className: 'App-main'},
       e(DeckPanel, {deck, setDeck, query, setQuery, entries, addSide}),
       e(StackPanel, {

@@ -238,7 +238,8 @@ const generators = sides('generator', load('generators', 2, {4: '⟛', 5: 'e', 6
 // Abilities that change what the stack builder computes. Every card's ability text is shown in the
 // stack whether or not it is listed here.
 const EFFECTS = {
-  'Magnetoshell Plasma Parachute': {noIndustrialize: true},
+  'Magnetoshell Plasma Parachute': {noIndustrialize: true, aerobrakeSafe: true},
+  'Granular Rainbow Corral': {aerobrakeSafe: true},
   'Magnetocaloric Refrigerator': {selfCooling: true},
   'Project Valkyrie': {decommissionBelowRadHard: 4},
   'MagBeam': {pushedThrust: 3, pushedIsru: -1},

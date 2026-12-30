@@ -3842,7 +3842,8 @@
    "radiator": null,
    "ability": "This stack can safely enter aerobrakes. Cannot be used to support Bernals or during industrialization.",
    "effects": {
-    "noIndustrialize": true
+    "noIndustrialize": true,
+    "aerobrakeSafe": true
    }
   },
   {
@@ -3872,7 +3873,9 @@
    "modifier": null,
    "radiator": null,
    "ability": "This stack can safely enter aerobrakes.",
-   "effects": {}
+   "effects": {
+    "aerobrakeSafe": true
+   }
   },
   {
    "id": "generator:marx-capacitor-bank",

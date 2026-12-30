@@ -17,7 +17,7 @@ import {weightClassAt, stripDryMass, MAX_DRY_MASS, wetSteps} from './fuelStrip.j
  *   decommissionBelowRadHard?: number, pushedThrust?: number, pushedIsru?: number, heavyOneUse?: boolean,
  *   isruModifier?: number, aerostatIsruModifier?: number,
  *   sizeRollModifier?: {value: number, spectral?: string, platform?: string},
- *   reroll?: boolean, aerobrakeBurnup?: boolean
+ *   reroll?: boolean, aerobrakeBurnup?: boolean, aerobrakeSafe?: boolean
  * }} Effects
  */
 /**

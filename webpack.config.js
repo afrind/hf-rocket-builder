@@ -9,6 +9,7 @@ module.exports = (_, argv = {}) => {
     entry: {
       main: './src/index.js',
       stack: './src/stack/index.js',
+      game: './src/game/index.js',
     },
     output: {
       filename: '[name].bundle.js',

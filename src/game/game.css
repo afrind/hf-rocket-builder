@@ -1,0 +1,63 @@
+/* Rocket Builder layout. Cards, panels and the colour theme come from the stack builder's stack.css. */
+
+.Game-setup { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(320px, 1.6fr); gap: 12px; padding: 12px; align-items: start; max-width: 1100px; }
+.Setup-count { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--muted); }
+.Setup-count button.is-active { border-color: var(--text); background: #2a2a33; }
+.Setup-name { display: block; width: 100%; margin-bottom: 6px; }
+button.Primary { background: #1f4b7a; border-color: #2f6db0; font-weight: 600; }
+button.Primary:hover:not(:disabled) { border-color: #7fb6ff; }
+.Rules ul { padding-left: 18px; margin: 0 0 8px; line-height: 1.45; }
+.Rules p { color: var(--muted); margin: 6px 0; }
+.Rules table.Lines td:last-child { color: var(--muted); }
+
+.Game-main { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
+.Players { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.Player { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+.Player--current { border-color: var(--text); }
+.Player-name { font-weight: 700; font-size: 16px; }
+.Player-turn, .Player-counts { color: var(--muted); font-size: 13px; }
+.Player-score { font-size: 20px; font-weight: 700; color: var(--good); }
+.Player-score--none { font-size: 14px; color: var(--muted); font-weight: 400; }
+
+.Turn { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 12px; align-items: start; }
+.Turn-side { display: flex; flex-direction: column; gap: 12px; }
+@media (max-width: 900px) {
+  .Turn, .Game-setup { grid-template-columns: 1fr; }
+}
+.Turn h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+/* The six decks, each with its face-up top card. */
+.Market { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 6px; }
+.Market-deck { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 8px; background: #101014; border: 1px solid var(--line); border-top: 3px solid var(--deck); }
+.Market-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 13px; }
+.Market-count { font-size: 12px; font-weight: 400; color: var(--muted); }
+.Market-plus { font-size: 12px; color: var(--muted); }
+.Market-name { color: var(--text); border-bottom: 2px solid var(--deck); }
+.Market-deck button { margin-top: auto; }
+.Market-deck--thruster, .Market-name--thruster { --deck: var(--thruster); }
+.Market-deck--robonaut, .Market-name--robonaut { --deck: var(--robonaut); }
+.Market-deck--refinery, .Market-name--refinery { --deck: var(--refinery); }
+.Market-deck--reactor, .Market-name--reactor { --deck: var(--reactor); }
+.Market-deck--generator, .Market-name--generator { --deck: var(--generator); }
+.Market-deck--radiator, .Market-name--radiator { --deck: var(--radiator); }
+
+.CardList { display: flex; flex-direction: column; gap: 8px; }
+.HandCard { display: flex; flex-direction: column; gap: 4px; border-radius: 8px; padding: 2px; border: 2px solid transparent; }
+.HandCard--picked { border-color: #7fb6ff; background: #1b2330; }
+.SidePick { display: inline-flex; gap: 10px; margin-left: 8px; }
+.Role { font-size: 12px; font-weight: 600; color: #ffd98a; background: #3d3218; border-radius: 6px; padding: 1px 7px; }
+
+.ScoreCard h2 { font-size: 16px; }
+.ScoreCard-total { font-size: 22px; font-weight: 700; color: var(--good); }
+.ScoreCard table.Lines { width: 100%; font-size: 14px; }
+.ScoreCard-detail { color: var(--muted); font-size: 13px; }
+
+.Cover { text-align: center; padding: 40px 12px; }
+.Cover h2 { justify-content: center; font-size: 22px; }
+.Cover p { color: var(--muted); }
+
+.Results { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.Results-player { display: flex; flex-direction: column; gap: 8px; }
+
+.Log ol { margin: 0; padding-left: 22px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+.Log h3 { margin-top: 0; }
