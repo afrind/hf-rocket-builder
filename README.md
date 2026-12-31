@@ -2,10 +2,12 @@
 
 Two browser tools for the patent cards of the board game [High Frontier 4 All](https://boardgamegeek.com/boardgame/281655/high-frontier-4-all):
 
-- **Rocket Builder** (`game.html`): a pass-and-play card game for 1 to 4 players. Race to build the best working rocket from the patent decks.
-- **Stack builder** (`stack.html`): put patent cards in a stack and check whether a thruster, robonaut or refinery is supported, and what thrust triangle it gives.
+- **[Rocket Builder](https://afrind.github.io/hf-rocket-builder/game.html)** (`game.html`): a pass-and-play card game for 1 to 4 players. Race to build the best working rocket from the patent decks.
+- **[Stack builder](https://afrind.github.io/hf-rocket-builder/stack.html)** (`stack.html`): put patent cards in a stack and check whether a thruster, robonaut or refinery is supported, and what thrust triangle it gives.
 
 Both run in the browser; there is nothing to install. `index.html` links to them.
+
+[☞ **Open HF Rocket Builder**](https://afrind.github.io/hf-rocket-builder/)
 
 ![A two-player game of Rocket Builder at turn 7 of 12: the turn dial, the six decks with their top cards, Ada's hand, the score her rocket would get if the game ended now, and her stack](docs/rocket-builder.png)
 
