@@ -12,6 +12,7 @@ import {
 import {MAX_DRY_MASS} from './fuelStrip.js'
 import {Icon} from './icons.js'
 import {CardFace, FaceStats, TriangleBadge, fracText, signed, subtypeTitle} from './cardFace.js'
+import {Credits} from './credits.js'
 
 const e = React.createElement
 
@@ -384,6 +385,7 @@ function App() {
         clearStack: () => { setEntries([]); setSelected(new Set()) },
       }),
       e(ActivationPanel, {stack, selected, settings, setSettings, analysis, abilities})),
+    e(Credits, {what: 'The stack builder is an unofficial fan tool.'}),
   )
 }
 

@@ -163,8 +163,3 @@ table.Mini > tbody > tr > th { text-align: left; font-weight: 400; color: var(--
 .RocketView-mass { display: inline-flex; align-items: center; gap: 6px; height: 52px; margin: 22px 0 23px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel-2); font-size: 30px; font-weight: 700; }
 .RocketView-mass .Icon { width: 0.8em; height: 0.8em; color: var(--muted); }
 .RocketView-mass--heavy { border-color: var(--bad); color: var(--bad); }
-
-/* Credits: where the cards and rocket rules come from, and which rules are Rocket Builder's own. */
-.Credits { max-width: 900px; padding: 4px 12px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
-.Credits p { margin: 0 0 6px; }
-.Credits a { color: inherit; text-decoration: underline; }

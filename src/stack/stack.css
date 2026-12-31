@@ -319,3 +319,8 @@ table.Lines tr.head td { color: var(--muted); font-size: 12px; text-transform: u
 
 .Empty { color: var(--muted); font-style: italic; }
 .Abilities li.inactive { color: var(--muted); text-decoration: line-through; }
+
+/* Credits for High Frontier 4 All's cards and rules (credits.js), at the foot of the page. */
+.Credits { max-width: 900px; padding: 4px 12px 20px; font-size: 12px; line-height: 1.5; color: var(--muted); }
+.Credits p { margin: 0 0 6px; }
+.Credits a { color: inherit; text-decoration: underline; }

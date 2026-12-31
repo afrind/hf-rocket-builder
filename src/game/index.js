@@ -8,6 +8,7 @@ import '../stack/stack.css'
 import './game.css'
 import {plural, ZONES, DEFAULT_SETTINGS} from '../stack/rules.js'
 import {CardFace, TriangleBadge, SupportBadge, ThermBadge, Stat, ThrustChip, ModChip, Trait} from '../stack/cardFace.js'
+import {Credits} from '../stack/credits.js'
 import {WEIGHT_CLASSES} from '../stack/fuelStrip.js'
 import {Icon} from '../stack/icons.js'
 import {
@@ -537,16 +538,6 @@ function Results({game, scores, parts}) {
         stackCards(game.players[i]).map(sc => e(CardFace, {key: sc.uid, card: sc.card, heavy: sc.heavy, showAbility: false, showOtherOrientation: false}))))))
 }
 
-/** Where the cards and rocket rules come from, and which rules are Rocket Builder's own. */
-function Credits() {
-  return e('footer', {className: 'Credits'},
-    e('p', null, 'Rocket Builder is an unofficial fan game. Its patent cards, and the rocket rules it checks (supports, Therms, thrust triangles, weight classes, the fuel strip, prospecting and industrializing), come from ',
-      e('a', {href: 'https://boardgamegeek.com/boardgame/281655/high-frontier-4-all'}, 'High Frontier 4 All'),
-      ' by Phil Eklund, published by Ion Game Design. Card data comes from the community ',
-      e('a', {href: 'https://docs.google.com/spreadsheets/d/1DItaALEldFCHqnehydBHAWEeCI3wNpSu1pEdZ3DSHLM'}, 'High Frontier 4 All Card List'),
-      ' and Andro Hsu\'s HF4 card list.'),
-    e('p', null, 'Rocket Builder\'s game, a race to build the best working rocket, and its scoring are an original design. Its decks, boosting, aqua and events are adapted from High Frontier 4 All. It is not affiliated with or endorsed by Ion Game Design.'))
-}
 
 function App() {
   const [game, setGame] = React.useState(loadGame)
@@ -600,7 +591,9 @@ function App() {
     e('a', {href: './stack.html'}, 'Stack builder'),
     game && e('button', {onClick: () => { if (window.confirm('Abandon this game and start a new one?')) { setGame(null); setRevealed(false); setBanner([]); setHistory([]) } }}, 'New game'))
 
-  if (!game) return e('div', null, header, e(Setup, {onStart: (names, options) => { setGame(newGame(names, Date.now(), options)); setRevealed(names.length === 1) }}), e(Credits))
+  if (!game) return e('div', null, header, e(Setup, {onStart: (names, options) => { setGame(newGame(names, Date.now(), options)); setRevealed(names.length === 1) }}),
+    e(Credits, {what: 'Rocket Builder is an unofficial fan game.'},
+      e('p', null, 'Rocket Builder\'s game, a race to build the best working rocket, and its scoring are an original design. Its decks, boosting, aqua and events are adapted from High Frontier 4 All.')))
 
   const me = game.players[game.current]
   return e('div', null, header,
