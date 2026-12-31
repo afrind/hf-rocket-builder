@@ -7,7 +7,6 @@ module.exports = (_, argv = {}) => {
   return {
     mode,
     entry: {
-      main: './src/index.js',
       stack: './src/stack/index.js',
       game: './src/game/index.js',
     },
@@ -25,10 +24,6 @@ module.exports = (_, argv = {}) => {
         {
           test: /\.css$/,
           use: ['style-loader', 'css-loader'],
-        },
-        {
-          test: /\.(png|jpg)$/,
-          use: ['file-loader'],
         },
       ],
     },
