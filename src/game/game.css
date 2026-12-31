@@ -53,7 +53,8 @@ table.Mini > tbody > tr > th { text-align: left; font-weight: 400; color: var(--
 .Turn { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 12px; align-items: start; }
 .Turn-side { display: flex; flex-direction: column; gap: 12px; }
 @media (max-width: 900px) {
-  .Turn, .Game-setup { grid-template-columns: 1fr; }
+  /* minmax(0, …) so a wide child cannot stretch the column past the screen. */
+  .Turn, .Game-setup { grid-template-columns: minmax(0, 1fr); }
 }
 .Turn h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
@@ -80,6 +81,8 @@ table.Mini > tbody > tr > th { text-align: left; font-weight: 400; color: var(--
 /* On a phone, three across leaves each card about 105px wide; two across keeps names and badges inside the card. */
 @media (max-width: 600px) {
   .Market, .CardGrid, .CardGrid--fit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .RocketView { gap: 10px; justify-content: space-between; }
+  .RocketView-part { min-width: 0; }
 }
 .HandCard { display: flex; flex-direction: column; gap: 4px; border-radius: 8px; padding: 5px; border: 2px solid transparent; }
 .Turn-actions { display: flex; gap: 8px; }
