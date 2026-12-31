@@ -10,6 +10,8 @@ const e = React.createElement
 /** @typedef {import('./rules.js').Card} Card */
 /** @typedef {import('./rules.js').RadiatorFace} RadiatorFace */
 /** @typedef {import('./rules.js').TriangleFace} TriangleFace */
+/** @typedef {import('./rules.js').ThrustTriangle} ThrustTriangle */
+/** @typedef {NonNullable<Card['modifier']>} Modifier */
 
 /** @param {string} sym */
 export const subtypeTitle = (sym) => SUBTYPE_LABEL[sym] ?? sym
@@ -22,7 +24,7 @@ const anyOf = (syms) => syms.map(subtypeTitle).join(' or ')
  * for what it needs. Several icons mean any one of them.
  * @param {{kind: 'generator'|'reactor', syms: string[], needs?: boolean}} props
  */
-function SupportBadge({kind, syms, needs = false}) {
+export function SupportBadge({kind, syms, needs = false}) {
   return e('span', {
     className: `Badge Badge--${kind} ${needs ? 'Badge--needs' : 'Badge--provides'}`,
     title: needs ? `Needs a ${anyOf(syms)}` : `Provides a ${anyOf(syms)}`,
@@ -36,13 +38,13 @@ export const therms = (n) => `${n} Therm${n === 1 ? '' : 's'}`
  * Therms in the radiator colour: filled for what a radiator gives, outlined for what a card needs.
  * @param {{value: number, needs?: boolean, title: string}} props
  */
-function ThermBadge({value, needs = false, title}) {
+export function ThermBadge({value, needs = false, title}) {
   return e('span', {className: `Badge Badge--radiator ${needs ? 'Badge--needs' : 'Badge--provides'}`, title},
     e(Icon, {name: 'therm'}), value)
 }
 
 /** @param {{icon: 'mass'|'rad', value: number, title: string}} props */
-function Stat({icon, value, title}) {
+export function Stat({icon, value, title}) {
   return e('span', {className: `Stat Stat--${icon}`, title}, e(Icon, {name: icon}), value)
 }
 
@@ -62,6 +64,43 @@ export const fracText = (f) => FRACTIONS[f] ?? f
 
 /** @param {number} n */
 export const signed = (n) => n > 0 ? `+${n}` : String(n)
+
+/**
+ * A thruster's printed triangle as a chip: thrust, then fuel per burn, coloured by fuel (blue water,
+ * grey dirt), with ▶ between them when a Powersat can push it and the afterburn cost on a flame.
+ * @param {{thrust: ThrustTriangle}} props
+ */
+export function ThrustChip({thrust: t}) {
+  return e('span', {
+    className: `Thrust Thrust--${t.fuelType}`,
+    title: `Thrust ${t.base}, fuel consumption ${t.fuel} (${t.fuelType})` +
+      (t.push ? '; ▶ pushable by a Powersat (+1 thrust)' : '') +
+      (t.afterburn === null ? '' : `; afterburn: spend ${t.afterburn} fuel step${t.afterburn === 1 ? '' : 's'} for +1 thrust`),
+  },
+    t.base, t.push ? e('span', {className: 'Thrust-push'}, '▶') : e('span', null, '•'), fracText(t.fuel),
+    t.afterburn !== null && e('span', {className: 'Thrust-afterburn'}, e(Icon, {name: 'flame'}), t.afterburn))
+}
+
+/** A support's movement modifier: the wrench, thrust added, and fuel use multiplied. @param {{modifier: Modifier}} props */
+export function ModChip({modifier: m}) {
+  return e('span', {
+    className: 'Mod',
+    title: `Movement modifier: ${signed(m.thrust)} thrust, fuel consumption ${m.fuel === '1/1' ? 'unchanged' : `×${m.fuel}`}`,
+  }, e(Icon, {name: 'wrench'}), e('span', null, signed(m.thrust)),
+    m.fuel !== '1/1' && e('span', null, '•'), m.fuel !== '1/1' && e('span', null, fracText(m.fuel)))
+}
+
+/** The trait icons a card can show beside its stats. */
+const TRAITS = {
+  pivot: {icon: 'pivot', title: 'Bonus pivot'},
+  solar: {icon: 'sun', title: 'Solar-powered: thrust modified by heliocentric zone; does not work in the Neptune zone'},
+  airEater: {icon: 'airEater', title: 'Air-eater: can refuel on aerobrakes'},
+}
+
+/** @param {{kind: keyof typeof TRAITS}} props */
+export function Trait({kind}) {
+  return e('span', {className: `Trait Trait--${kind}`, title: TRAITS[kind].title}, e(Icon, {name: TRAITS[kind].icon}))
+}
 
 /**
  * A card side. For a radiator the stats are those of the orientation in use; the other
@@ -90,22 +129,11 @@ export function CardFace({card, heavy = false, showAbility = true, showOtherOrie
     e('div', {className: 'CardFace-row'},
       e(Stat, {icon: 'mass', value: inUse?.mass ?? card.mass, title: 'Mass'}),
       e(Stat, {icon: 'rad', value: inUse?.radHard ?? card.radHard, title: 'Rad-hard'}),
-      t && e('span', {
-        className: `Thrust Thrust--${t.fuelType}`,
-        title: `Thrust ${t.base}, fuel consumption ${t.fuel} (${t.fuelType})` +
-          (t.push ? '; ▶ pushable by a Powersat (+1 thrust)' : '') +
-          (t.afterburn === null ? '' : `; afterburn: spend ${t.afterburn} fuel step${t.afterburn === 1 ? '' : 's'} for +1 thrust`),
-      },
-        t.base, t.push ? e('span', {className: 'Thrust-push'}, '▶') : e('span', null, '•'), fracText(t.fuel),
-        t.afterburn !== null && e('span', {className: 'Thrust-afterburn'}, e(Icon, {name: 'flame'}), t.afterburn)),
-      t && t.bonusPivots > 0 && e('span', {className: 'Trait Trait--pivot', title: 'Bonus pivot'}, e(Icon, {name: 'pivot'})),
-      card.solar && e('span', {className: 'Trait Trait--solar', title: 'Solar-powered: thrust modified by heliocentric zone; does not work in the Neptune zone'}, e(Icon, {name: 'sun'})),
-      card.airEater && e('span', {className: 'Trait Trait--airEater', title: 'Air-eater: can refuel on aerobrakes'}, e(Icon, {name: 'airEater'})),
-      m && e('span', {
-        className: 'Mod',
-        title: `Movement modifier: ${signed(m.thrust)} thrust, fuel consumption ${m.fuel === '1/1' ? 'unchanged' : `×${m.fuel}`}`,
-      }, e(Icon, {name: 'wrench'}), e('span', null, signed(m.thrust)),
-        m.fuel !== '1/1' && e('span', null, '•'), m.fuel !== '1/1' && e('span', null, fracText(m.fuel))),
+      t && e(ThrustChip, {thrust: t}),
+      t && t.bonusPivots > 0 && e(Trait, {kind: 'pivot'}),
+      card.solar && e(Trait, {kind: 'solar'}),
+      card.airEater && e(Trait, {kind: 'airEater'}),
+      m && e(ModChip, {modifier: m}),
     ),
     showAbility && card.ability && e('div', {className: 'CardFace-ability'}, card.ability),
     showOtherOrientation && other && e('div', {className: 'CardFace-other', title: `Stats with the ${heavy ? 'light' : 'heavy'} side up`},

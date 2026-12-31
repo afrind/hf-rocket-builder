@@ -6,8 +6,9 @@ import React from 'react'
 import ReactDOM from 'react-dom'
 import '../stack/stack.css'
 import './game.css'
-import {plural} from '../stack/rules.js'
-import {CardFace, TriangleBadge} from '../stack/cardFace.js'
+import {plural, ZONES, DEFAULT_SETTINGS} from '../stack/rules.js'
+import {CardFace, TriangleBadge, SupportBadge, ThermBadge, Stat, ThrustChip, ModChip, Trait} from '../stack/cardFace.js'
+import {WEIGHT_CLASSES} from '../stack/fuelStrip.js'
 import {Icon} from '../stack/icons.js'
 import {
   DECKS, DECK_LABEL, HAND_LIMIT, BOOST_MASS_LIMIT, boostMass, newGame, take, boost, discard, decommission, launch, inspire, endTurn, turnsToSpare, mustBoost, isFinished, cardsLeft,
@@ -110,50 +111,166 @@ function Setup({onStart}) {
         e('input', {type: 'radio', name: 'aqua-mode', checked: sales === withSales, disabled: !aqua, onChange: () => setSales(withSales)}),
         ` Income ${aquaIncome(withSales)} aqua a turn, ${withSales ? `and sell cards to the bank for ${AQUA_SALE} aqua` : 'without sales'}`)),
       e('button', {className: 'Primary', onClick: () => onStart(names.map((n, i) => n.trim() || `Player ${i + 1}`), {randomEvents, aqua, sales: aqua && sales})}, 'Start')),
-    e(Rules))
+    e(Rules, {options: {randomEvents, aqua, sales: aqua && sales}}))
 }
 
-function Rules() {
+/** The weight classes by dry mass, with their thrust bonus. */
+function weightClasses() {
+  /** @type {{label: string, from: number, to: number, modifier: number}[]} */
+  const classes = []
+  SCORING.dryMass.forEach((b, i) => {
+    const last = classes[classes.length - 1]
+    if (last?.label === b.label) last.to = b.max
+    else classes.push({label: b.label, from: i === 0 ? 0 : SCORING.dryMass[i - 1].max + 1, to: b.max, modifier: WEIGHT_CLASSES.find(w => w.id === b.label)?.modifier ?? 0})
+  })
+  return classes
+}
+
+/** A thrust triangle for the card key. @param {Partial<import('../stack/rules.js').ThrustTriangle>} t @returns {import('../stack/rules.js').ThrustTriangle} */
+const keyThrust = (t) => ({base: 4, fuel: '3', fuelType: 'water', bonusPivots: 0, afterburn: null, push: false, ...t})
+
+/** What each part of a card means, drawn with the same chips the cards use. */
+function CardKey() {
+  /** @param {string} key @param {React.ReactNode} chips @param {React.ReactNode} text */
+  const row = (key, chips, text) => e('tr', {key}, e('td', null, e('div', {className: 'Key-chips'}, chips)), e('td', null, text))
+  /** An icon inline in the text. @param {string} name */
+  const icon = (name) => e(Icon, {key: name, name})
+  return e('table', {className: 'Lines Key'}, e('tbody', null,
+    row('provides', [
+      ...['⟛', 'e'].map(sym => e(SupportBadge, {key: sym, kind: 'generator', syms: [sym]})),
+      ...['X', '∿', '💣'].map(sym => e(SupportBadge, {key: sym, kind: 'reactor', syms: [sym]})),
+    ], ['Top left, filled: a support the card provides. Generators (orange): ', icon('⟛'), ' pulsed, ', icon('e'), ' electric. Reactors (purple): ',
+      icon('X'), ' exotic, ', icon('∿'), ' stationary, ', icon('💣'), ' burst plasma.']),
+    row('needs', e(SupportBadge, {kind: 'reactor', syms: ['∿', '💣'], needs: true}), 'Top right, outlined: a support the card needs, any one of the types shown.'),
+    row('therms', [e(ThermBadge, {key: 'needs', value: 2, needs: true, title: 'Needs 2 Therms'}), e(ThermBadge, {key: 'gives', value: 2, title: 'Gives 2 Therms'})],
+      'Therms of cooling. Outlined at the top right, the card needs them; filled at the top left, a radiator gives them. A radiator lists its other side under the card.'),
+    row('isru', e('span', {className: 'Badge Badge--robonaut Badge--provides'}, e(Icon, {name: 'buggy'}), e('span', {className: 'Badge-value'}, 2)),
+      ['A robonaut: how it prospects (', icon('missile'), ' missile, ', icon('raygun'), ' raygun or ', icon('buggy'), ' buggy) and its ISRU.']),
+    row('spectral', e('span', {className: 'CardFace-spectral'}, 'S'), 'Spectral type: the kind of asteroid behind the card (C, S, M, V, D or H).'),
+    row('stats', [e(Stat, {key: 'mass', icon: 'mass', value: 2, title: 'Mass'}), e(Stat, {key: 'rad', icon: 'rad', value: 4, title: 'Rad-hard'})],
+      'Mass, which adds to the rocket\'s dry mass, and rad-hard.'),
+    row('thrust', [e(ThrustChip, {key: 'water', thrust: keyThrust({})}), e(ThrustChip, {key: 'dirt', thrust: keyThrust({base: 5, fuel: '1/2', fuelType: 'dirt'})})],
+      'Thrust • fuel per burn. Blue burns water; grey burns dirt, which is easier to come by.'),
+    row('afterburn', e(ThrustChip, {thrust: keyThrust({base: 6, fuel: '5', afterburn: 1})}),
+      'Afterburn: spend that many more fuel steps for +1 thrust and a Therm of cooling on that burn. A thruster that works only while afterburning does not count for scoring.'),
+    row('modifier', e(ModChip, {modifier: {thrust: 2, fuel: '1/2'}}), 'Movement modifier: when the card supports the thruster, it adds to thrust and multiplies fuel use.'),
+    row('solar', e(Trait, {kind: 'solar'}), `Solar-powered: its thrust falls with distance from the sun, from ${pointsText(ZONES[0].modifier ?? 0)} at ${ZONES[0].label} to ${pointsText(ZONES[ZONES.length - 2].modifier ?? 0)} at ${ZONES[ZONES.length - 2].label}, and it does not work at Neptune. This game scores it at Earth (${pointsText(ZONES.find(z => z.id === DEFAULT_SETTINGS.zone)?.modifier ?? 0)}).`),
+    row('other', [e(Trait, {key: 'pivot', kind: 'pivot'}), e(Trait, {key: 'airEater', kind: 'airEater'}), e(ThrustChip, {key: 'push', thrust: keyThrust({base: 3, fuel: '1', push: true})})],
+      'Bonus pivot, air-eater and ▶ Powersat push matter in the full game, not here.'),
+    row('text', null, 'Card text: the abilities that change how a rocket works are applied for you. The rest are about the map and other players, and do not matter here.')))
+}
+
+/** The rules, in tabs, so each part is short. */
+const RULE_TABS = /** @type {const} */ (['Turns', 'Rockets', 'Cards', 'Scoring', 'Options'])
+
+/**
+ * A small table of bands, such as dry mass ranges over their points: one row per list of cells,
+ * with an optional heading cell. `kind` styles a row: muted labels, or bold points.
+ * @param {{head?: string, cells: React.ReactNode[], kind?: 'label'|'points'}[]} rows
+ */
+const miniTable = (rows) => e('table', {className: 'Mini'}, e('tbody', null,
+  rows.map((r, i) => e('tr', {key: i, className: r.kind ? `Mini-${r.kind}` : undefined},
+    r.head !== undefined && e('th', null, r.head), r.cells.map((c, j) => e('td', {key: j}, c))))))
+
+/**
+ * How to play, in tabs so each part is short. The turn and scoring rules follow the options being
+ * picked for the game.
+ * @param {{options: GameOptions}} props
+ */
+function Rules({options}) {
+  const [tab, setTab] = React.useState(/** @type {typeof RULE_TABS[number]} */ ('Turns'))
   const s = SCORING
+  const {aqua, sales, randomEvents} = options
+  /** A rule with its subject in bold. @param {string} term @param {React.ReactNode} text */
+  const lead = (term, text) => e('li', null, e('b', null, term), ' ', text)
+  const odds = (/** @type {number} */ chance) => `1 in ${Math.round(1 / chance)}`
+  /** Each band's range: "0–1", and for an open last band "9+". @param {{max: number}[]} bands @param {number} first */
+  const ranges = (bands, first) => bands.map((b, i) => {
+    const from = i === 0 ? first : bands[i - 1].max + 1
+    return b.max === Infinity ? `${from}+` : `${from}–${b.max}`
+  })
+
+  const turns = e('ul', null,
+    e('li', null, 'Each deck holds the white sides of its patent cards, shuffled, with the top card face up.'),
+    e('li', null, 'On your turn, do one of these, then end your turn:',
+      e('ul', null,
+        lead('Take', `the top card of a deck, plus the top card of each support deck it lists.${aqua
+          ? ` It costs ${takeCost(1)} aqua for 1 card and ${takeCost(2)} for 2 or 3; with ${takeCost(1)} aqua you take the top card alone.` : ''}`),
+        lead('Boost', aqua ? 'cards from your hand into your stack, paying 1 aqua per mass.'
+          : `cards from your hand into your stack, up to ${BOOST_MASS_LIMIT} mass at once. A heavier card goes up alone.`),
+        lead('Seek inspiration:', 'every deck\'s top card goes to the bottom.'),
+        aqua && lead('Take income:', `gain ${aquaIncome(sales)} aqua.`),
+        sales && lead('Sell', `a card from your hand to the bank for ${AQUA_SALE} aqua; it goes to the bottom of its deck.`))),
+    e('li', null, `With ${HAND_LIMIT} or more cards in hand, you must boost${fullHandChoices(options)}.`),
+    e('li', null, 'Radiators go up light or heavy side up, and stay that way.'),
+    e('li', null, 'Any time, you can discard a card from your hand to the bottom of its deck, or decommission a card from your stack back to your hand. Decks are not reshuffled.'),
+    e('li', null, 'Undo takes back a boost, discard or decommission during your turn.'),
+    e('li', null, `After every other turn, inspiration can strike on its own (${odds(INSPIRATION_CHANCE)}).${randomEvents ? ' The same roll can bring budget cuts or a pad explosion (see Options).' : ''}`),
+    aqua
+      ? e('li', null, `There is no turn limit: launch when you are ready, before or after acting. Each turn short of ${TURNS} scores ${s.earlyLaunchPerTurn}, and each turn past ${TURNS} costs ${s.earlyLaunchPerTurn}.`)
+      : e('li', null, `The game ends after ${TURNS} turns each. You can launch early, before or after acting; each unused turn scores ${s.earlyLaunchPerTurn}.`))
+
+  const classes = weightClasses()
+  const weight = miniTable([
+    {head: 'Weight class', cells: classes.map(c => c.label), kind: 'label'},
+    {head: 'Dry mass', cells: classes.map(c => `${c.from}–${c.to}`)},
+    {head: 'Thrust bonus', cells: classes.map(c => pointsText(c.modifier)), kind: 'points'},
+  ])
+
+  const rockets = e('ul', null,
+    lead('Your stack is your rocket.', 'Thrusters move it, a robonaut prospects for a site to claim, and a refinery turns the claim into a factory. It scores only when one of each works.'),
+    lead('Supports.', 'The outlined icons at a card\'s top right are what it needs: a generator or reactor of one of the types shown, from another card in your stack. Supports can need supports of their own, and one can serve several cards.'),
+    lead('Cooling.', 'A thermometer asks for that many Therms, for the card and every support under it together. Radiators cool the whole stack; the heavy side gives more Therms but weighs more.'),
+    lead('Operational', 'means everything a card needs is in your stack. Your stack panel marks each card ✓ or ✗ and says what is missing. Refineries and their supports do not need cooling.'),
+    lead('Thrust.', e(React.Fragment, null, 'Net thrust is the thruster\'s thrust, plus the wrench modifiers of the supports it uses, plus a bonus for the weight class of your dry mass (every card\'s mass added up). It must be 1 or more to move.', weight)),
+    lead('Fuel.', 'Each burn uses the thruster\'s fuel number in fuel steps. A light rocket gets more steps per tank.'),
+    lead('Prospecting.', 'A robonaut can prospect a site with at least as much water as its ISRU, so lower is better.'),
+    lead('Industrializing', 'builds the factory: the robonaut, the refinery and the generators and reactors they use stay behind, and the rest flies on.'),
+    lead('Rad-hard.', 'In the full game, crossing a radiation belt rolls a die minus net thrust, and each card with lower rad-hard is lost. Here it is a bonus instead: if every card\'s rad-hard is at least 6 − net thrust, the rocket would always get through.'))
+
+  const lastTank = s.fuelTanks[s.fuelTanks.length - 1].max
+  const scoring = e(React.Fragment, null,
+    e('p', null, 'Your rocket scores only with an operational thruster that can move, robonaut and refinery. A robonaut with a thrust triangle can be the thruster too.'),
+    e('table', {className: 'Lines Rules-scoring'}, e('tbody', null,
+      e('tr', null, e('td', null, 'Dry mass'), e('td', null, miniTable([
+        {cells: s.dryMass.map(b => b.label), kind: 'label'},
+        {cells: ranges(s.dryMass, 0)},
+        {cells: s.dryMass.map(b => pointsText(b.points)), kind: 'points'},
+      ]))),
+      e('tr', null, e('td', null, `Fuel tanks for ${BURNS} burns${aqua ? ', less the aqua left at launch' : ''}`), e('td', null, miniTable([
+        {cells: [...ranges(s.fuelTanks, 0), `${lastTank + 1}+`]},
+        {cells: [...s.fuelTanks.map(b => pointsText(b.points)), `−${s.fuelTankPenalty} per tank`], kind: 'points'},
+      ]))),
+      e('tr', null, e('td', null, 'Net thrust'), e('td', null, miniTable([
+        {cells: ranges(s.thrust, 1)},
+        {cells: s.thrust.map(b => pointsText(b.points)), kind: 'points'},
+      ]))),
+      e('tr', null, e('td', null, 'Robonaut ISRU'), e('td', null, `${s.prospectingBase} − ISRU`)),
+      e('tr', null, e('td', null, 'Every card\'s rad-hard ≥ 6 − net thrust'), e('td', null, `+${s.radHard}`)),
+      e('tr', null, e('td', null, 'Thruster burns dirt'), e('td', null, `+${s.dirtFuel}`)),
+      e('tr', null, e('td', null, 'Still flies after industrializing'), e('td', null, `+${s.industrialize}`)),
+      e('tr', null, e('td', null, 'Operational parachute (safe aerobrakes)'), e('td', null, `+${s.parachute}`)),
+      e('tr', null, e('td', null, 'A solar sail'), e('td', null, `+${s.sail}`)),
+      e('tr', null, e('td', null, 'Robonaut and refinery share a spectral type'), e('td', null, `+${s.spectral}`)),
+      e('tr', null, e('td', null, 'Raygun or buggy robonaut'), e('td', null, `+${s.raygunOrBuggy}`)),
+      e('tr', null, e('td', null, 'Thruster works at Neptune (not solar)'), e('td', null, `+${s.outerPlanets}`)))),
+    e('p', null, 'The rocket is scored on whichever one thruster gives it the best total. Cards immune to belt rolls do not count for rad-hard. Your score card lists every bonus, with why you missed it.'))
+
+  const optionRules = e('ul', null,
+    lead('Random events.', `The event roll can also bring budget cuts (${odds(BUDGET_CUTS_CHANCE)}, after turns ${BUDGET_CUTS_ROUNDS.join(' and ')}): each player with cards in hand returns one to the bottom of its deck. Or a pad explosion (${odds(PAD_EXPLOSION_CHANCE)}): the heaviest card in each stack goes back to hand.`),
+    lead('Aqua.', `You start with ${AQUA_START} aqua. Taking 1 card costs ${takeCost(1)}, taking 2 or 3 costs ${takeCost(2)}; with ${takeCost(1)} aqua you take the top card alone. Boosting costs 1 aqua per mass, without the ${BOOST_MASS_LIMIT}-mass limit. Instead of acting you can take ${aquaIncome(false)} aqua of income, even with a full hand.`),
+    lead('Aqua at launch', `counts toward the fuel tanks for ${BURNS} burns.`),
+    lead('Aqua games have no turn limit.', `The game ends when everyone has launched, and each turn past ${TURNS} costs ${plural(s.earlyLaunchPerTurn, 'point')}.`),
+    lead('Bank sales.', `Income drops to ${aquaIncome(true)}, and instead of acting you can sell a card from your hand for ${AQUA_SALE} aqua.`))
+
+  /** @type {Record<typeof RULE_TABS[number], React.ReactNode>} */
+  const body = {Turns: turns, Rockets: rockets, Cards: e(CardKey), Scoring: scoring, Options: optionRules}
   return e('section', {className: 'Panel Rules'},
     e('h2', null, 'How to play'),
-    e('ul', null,
-      e('li', null, 'Each deck holds the white side of its patent cards, shuffled, with its top card face up.'),
-      e('li', null, 'On your turn, do one thing: take the top card of any deck, plus the top card of each support deck that card lists; boost one or more cards from your hand into your stack; or seek inspiration, which moves every deck\'s top card to the bottom of its deck. Then end your turn.'),
-      e('li', null, `One boost lifts at most ${BOOST_MASS_LIMIT} mass. A heavier card can go up on its own.`),
-      e('li', null, `With ${HAND_LIMIT} or more cards in hand, you must boost.`),
-      e('li', null, `With aqua on, you start with ${AQUA_START} aqua. Taking 1 card costs ${takeCost(1)} aqua and taking 2 or 3 costs ${takeCost(2)}; with only ${takeCost(1)} aqua you take the top card alone. `,
-        `Boosting costs 1 aqua per mass, without the ${BOOST_MASS_LIMIT}-mass limit. Instead of taking, boosting or seeking inspiration, you can take ${aquaIncome(false)} aqua of income, even with a full hand. `,
-        `With bank sales on, income is ${aquaIncome(true)} aqua, and you can instead sell a card from your hand to the bank for ${AQUA_SALE} aqua; it goes to the bottom of its deck. `,
-        `Aqua left when you launch counts toward the fuel tanks for ${BURNS} burns. `,
-        `There is no turn limit: the game ends when everyone has launched, and each turn past ${TURNS} costs ${plural(s.earlyLaunchPerTurn, 'point')} at launch. The dial and its event rolls go round again.`),
-      e('li', null, `After rounds ${EVENT_ROUNDS.join(', ')}, there is a 1 in ${Math.round(1 / INSPIRATION_CHANCE)} chance that inspiration strikes on its own.`),
-      e('li', null, `With random events on, the same roll can also bring budget cuts (1 in ${Math.round(1 / BUDGET_CUTS_CHANCE)}, after rounds ${BUDGET_CUTS_ROUNDS.join(' and ')} only): `,
-        'each player with cards in hand returns one of their choice to the bottom of its deck at the start of their next turn. ',
-        `Or a pad explosion (1 in ${Math.round(1 / PAD_EXPLOSION_CHANCE)}): the heaviest card in each building player's stack goes back to their hand.`),
-      e('li', null, 'Radiators are boosted light or heavy side up, and stay that way.'),
-      e('li', null, 'At any time you can discard cards from your hand to the bottom of their decks, or decommission cards from your stack back to your hand, for instance to boost a radiator again with its other side up. Decks are not reshuffled: one that runs out stays empty until a card goes back in.'),
-      e('li', null, `The game ends after ${TURNS} turns each. You may launch early, before or after acting on your turn; your game ends and each unused turn scores ${s.earlyLaunchPerTurn}.`)),
-    e('h3', null, 'Scoring'),
-    e('p', null, 'Your rocket scores only with an operational thruster that can move, an operational robonaut and an operational refinery. A robonaut with a thrust triangle can be the thruster too. A refinery is only used to industrialize, so it and its supports need no cooling.'),
-    e('table', {className: 'Lines'}, e('tbody', null,
-      e('tr', null, e('td', null, 'Dry mass'), e('td', null,
-        s.dryMass.map((b, i) => `${i === 0 ? 0 : s.dryMass[i - 1].max + 1}–${b.max} ${b.label}: ${pointsText(b.points)}`).join(' · '))),
-      e('tr', null, e('td', null, `Fuel tanks for ${BURNS} burns, less the aqua left at launch`), e('td', null,
-        `${s.fuelTanks.map((b, i) => `${i === 0 ? 0 : s.fuelTanks[i - 1].max + 1}–${b.max}: ${pointsText(b.points)}`).join(' · ')} · each tank past ${s.fuelTanks[s.fuelTanks.length - 1].max}: −${s.fuelTankPenalty}`)),
-      e('tr', null, e('td', null, 'Lowest rad-hard ≥ 6 − thrust (cards immune to belt rolls do not count)'), e('td', null, `+${s.radHard}`)),
-      e('tr', null, e('td', null, 'Net thrust'), e('td', null, s.thrust.map((b, i) => {
-        const from = i === 0 ? 1 : s.thrust[i - 1].max + 1
-        return `${b.max === Infinity ? `${from}+` : `${from}–${b.max}`}: ${pointsText(b.points)}`
-      }).join(' · '))),
-      e('tr', null, e('td', null, 'The thruster burns dirt'), e('td', null, `+${s.dirtFuel}`)),
-      e('tr', null, e('td', null, 'Still flies after industrializing, on any thruster left (such as a sail), once the cards it does not need are decommissioned'), e('td', null, `+${s.industrialize}`)),
-      e('tr', null, e('td', null, 'Operational parachute'), e('td', null, `+${s.parachute}`)),
-      e('tr', null, e('td', null, 'A solar sail in the stack'), e('td', null, `+${s.sail}`)),
-      e('tr', null, e('td', null, 'Robonaut and refinery share a spectral type'), e('td', null, `+${s.spectral}`)),
-      e('tr', null, e('td', null, 'A raygun or buggy robonaut (not a missile)'), e('td', null, `+${s.raygunOrBuggy}`)),
-      e('tr', null, e('td', null, 'Works in the Neptune zone (no solar)'), e('td', null, `+${s.outerPlanets}`)),
-      e('tr', null, e('td', null, 'Robonaut ISRU (after smelters)'), e('td', null, `${s.prospectingBase} − ISRU: 0 scores +${s.prospectingBase}, 4 scores ${s.prospectingBase - 4}`)))))
+    e('div', {className: 'Rules-tabs', role: 'tablist'},
+      RULE_TABS.map(t => e('button', {key: t, role: 'tab', 'aria-selected': t === tab, className: t === tab ? 'is-active' : '', onClick: () => setTab(t)}, t))),
+    e('p', {className: 'Rules-note'}, 'These rules follow the options you pick.'),
+    e('div', {role: 'tabpanel'}, body[tab]))
 }
 
 // --- In play ---
@@ -420,6 +537,17 @@ function Results({game, scores, parts}) {
         stackCards(game.players[i]).map(sc => e(CardFace, {key: sc.uid, card: sc.card, heavy: sc.heavy, showAbility: false, showOtherOrientation: false}))))))
 }
 
+/** Where the cards and rocket rules come from, and which rules are Rocket Builder's own. */
+function Credits() {
+  return e('footer', {className: 'Credits'},
+    e('p', null, 'Rocket Builder is an unofficial fan game. Its patent cards, and the rocket rules it checks (supports, Therms, thrust triangles, weight classes, the fuel strip, prospecting and industrializing), come from ',
+      e('a', {href: 'https://boardgamegeek.com/boardgame/281655/high-frontier-4-all'}, 'High Frontier 4 All'),
+      ' by Phil Eklund, published by Ion Game Design. Card data comes from the community ',
+      e('a', {href: 'https://docs.google.com/spreadsheets/d/1DItaALEldFCHqnehydBHAWEeCI3wNpSu1pEdZ3DSHLM'}, 'High Frontier 4 All Card List'),
+      ' and Andro Hsu\'s HF4 card list.'),
+    e('p', null, 'Rocket Builder\'s game, a race to build the best working rocket, and its scoring are an original design. Its decks, boosting, aqua and events are adapted from High Frontier 4 All. It is not affiliated with or endorsed by Ion Game Design.'))
+}
+
 function App() {
   const [game, setGame] = React.useState(loadGame)
   const [revealed, setRevealed] = React.useState(false)
@@ -468,11 +596,11 @@ function App() {
 
   const header = e('header', {className: 'App-header'},
     e('h1', null, 'Rocket Builder'),
-    e('span', {className: 'muted'}, game?.options.aqua ? 'Build the best working rocket, and launch when you are ready.' : `Build the best working rocket in ${TURNS} turns.`),
+    e('span', {className: 'muted'}, 'Build the best working rocket, then launch it.'),
     e('a', {href: './stack.html'}, 'Stack builder'),
     game && e('button', {onClick: () => { if (window.confirm('Abandon this game and start a new one?')) { setGame(null); setRevealed(false); setBanner([]); setHistory([]) } }}, 'New game'))
 
-  if (!game) return e('div', null, header, e(Setup, {onStart: (names, options) => { setGame(newGame(names, Date.now(), options)); setRevealed(names.length === 1) }}))
+  if (!game) return e('div', null, header, e(Setup, {onStart: (names, options) => { setGame(newGame(names, Date.now(), options)); setRevealed(names.length === 1) }}), e(Credits))
 
   const me = game.players[game.current]
   return e('div', null, header,
