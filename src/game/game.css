@@ -77,6 +77,10 @@ table.Mini > tbody > tr > th { text-align: left; font-weight: 400; color: var(--
 .CardGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
 /* The stack fits as many columns as hold a readable card: three on a wide screen, two on a narrow one. */
 .CardGrid--fit { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+/* On a phone, three across leaves each card about 105px wide; two across keeps names and badges inside the card. */
+@media (max-width: 600px) {
+  .Market, .CardGrid, .CardGrid--fit { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .HandCard { display: flex; flex-direction: column; gap: 4px; border-radius: 8px; padding: 5px; border: 2px solid transparent; }
 .Turn-actions { display: flex; gap: 8px; }
 .HandCard--picked { border-color: #7fb6ff; background: #1b2330; }
