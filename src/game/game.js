@@ -14,9 +14,19 @@
 // hand. Decks are not reshuffled. A player may launch on their turn, before or after acting, which
 // ends their game and scores the turns they did not use. The game ends when every player has
 // launched or taken 12 turns.
+//
+// With the aqua option, each player starts with 6 aqua and pays for what they do: a take of 1 card
+// costs 1 aqua and a take of 2 or 3 costs 2 (a player with 1 aqua takes only the top card, without
+// its supports), and a boost costs 1 aqua per mass, with no mass limit. Instead of taking, boosting
+// or seeking inspiration, a player may take 2 aqua of income, even with a full hand. With the bank
+// sales option, income is 1 aqua, and a player may instead sell a card from hand to the bank for 3
+// aqua, which sends it to the bottom of its deck. Aqua left at launch counts toward the fuel for
+// three burns (see scoring.js). There is no turn limit: the game ends when every player has
+// launched, and the turns past 12 cost points at launch as the turns short of 12 earn them. The
+// event rolls go round again every 12 rounds.
 
 import cardData from '../stack/cards.json' with {type: 'json'}
-import {cardMass} from '../stack/rules.js'
+import {cardMass, plural} from '../stack/rules.js'
 import {TURNS, listNames} from './scoring.js'
 
 /** @typedef {import('../stack/rules.js').Card} Card */
@@ -25,11 +35,16 @@ import {TURNS, listNames} from './scoring.js'
 /** A boosted card: which card, and for a radiator whether it is heavy side up. @typedef {{uid: string, id: string, heavy: boolean}} StackEntry */
 /**
  * `budgetCut` is set when budget cuts have hit the player and they have yet to return a card.
- * @typedef {{name: string, hand: string[], stack: StackEntry[], turnsTaken: number, launched: boolean, budgetCut?: boolean}} Player
+ * `aqua` stays 0 unless the aqua option is on.
+ * @typedef {{name: string, hand: string[], stack: StackEntry[], turnsTaken: number, launched: boolean, aqua: number, budgetCut?: boolean}} Player
  */
 /** @typedef {'inspiration'|'budgetCuts'|'padExplosion'|'none'} EventKind */
 /** What the event roll after a round brought; `none` when it brought nothing. @typedef {{round: number, kind: EventKind, text: string}} GameEvent */
-/** `randomEvents` adds budget cuts and pad explosions to the event roll. @typedef {{randomEvents: boolean}} GameOptions */
+/**
+ * `randomEvents` adds budget cuts and pad explosions to the event roll; `aqua` makes taking and
+ * boosting cost aqua; `sales`, with `aqua`, lets players sell cards to the bank and lowers income.
+ * @typedef {{randomEvents: boolean, aqua: boolean, sales?: boolean}} GameOptions
+ */
 /**
  * @typedef {{
  *   players: Player[], decks: Record<Deck, string[]>,
@@ -37,13 +52,22 @@ import {TURNS, listNames} from './scoring.js'
  *   options: GameOptions, roundsDone: number, events: GameEvent[], acted: boolean
  * }} GameState
  * `roundsDone` is the last round every player still building has finished. `acted` is set once the
- * active player has taken, boosted or sought inspiration, until they end their turn or launch.
+ * active player has taken, boosted, sought inspiration, taken income or sold a card, until they end
+ * their turn or launch.
  */
 
 export const HAND_LIMIT = 4
-/** The most mass one boost can lift. A single card heavier than this can still go up on its own. */
+/** The most mass one boost can lift. A single card heavier than this can still go up on its own. Not used with the aqua option. */
 export const BOOST_MASS_LIMIT = 4
-/** Rounds after which an event is rolled. */
+/** With the aqua option: the aqua each player starts with. */
+export const AQUA_START = 6
+/** With the aqua option, the aqua a turn of income brings: 2, or 1 with bank sales. @param {boolean} [sales] */
+export const aquaIncome = (sales) => sales ? 1 : 2
+/** With bank sales, the aqua the bank pays for a card. */
+export const AQUA_SALE = 3
+/** With the aqua option, the aqua a take costs: 1 for a single card, 2 for a card with supports. @param {number} cards */
+export const takeCost = (cards) => cards > 1 ? 2 : 1
+/** Rounds after which an event is rolled. With the aqua option, they repeat every TURNS rounds (see cycleRound). */
 export const EVENT_ROUNDS = [1, 3, 5, 7, 9, 11]
 /** The event roll, like a d6: inspiration on 1–2, budget cuts on 3–4 (after BUDGET_CUTS_ROUNDS only), a pad explosion on 5. */
 export const INSPIRATION_CHANCE = 1 / 3
@@ -91,7 +115,7 @@ function shuffle(cards, rng) {
 }
 
 /** @param {string[]} names 1 to 4 players @param {number} [seed] @param {GameOptions} [options] @returns {GameState} */
-export function newGame(names, seed = Date.now(), options = {randomEvents: false}) {
+export function newGame(names, seed = Date.now(), options = {randomEvents: false, aqua: false}) {
   if (names.length < 1 || names.length > 4) throw new Error('Rocket Builder is for 1 to 4 players')
   let rng = seed | 0
   /** @type {Partial<Record<Deck, string[]>>} */
@@ -102,17 +126,23 @@ export function newGame(names, seed = Date.now(), options = {randomEvents: false
     rng = next
   }
   return {
-    players: names.map(name => /** @type {Player} */ ({name, hand: [], stack: [], turnsTaken: 0, launched: false})),
+    players: names.map(name => /** @type {Player} */ ({name, hand: [], stack: [], turnsTaken: 0, launched: false, aqua: options.aqua ? AQUA_START : 0})),
     decks: /** @type {Record<Deck, string[]>} */ (decks),
     current: 0, over: false, rng, nextUid: 1, log: [], options, roundsDone: 0, events: [], acted: false,
   }
 }
 
-/** @param {Player} p */
-export const isFinished = (p) => p.launched || p.turnsTaken >= TURNS
+/** Where a round falls in the cycle of TURNS rounds: 13 is 1 again. @param {number} round */
+export const cycleRound = (round) => (round - 1) % TURNS + 1
+/** Whether a player is out of turns. With the aqua option there is no turn limit, so only launching finishes a player. @param {GameState} state @param {Player} p */
+export const isFinished = (state, p) => p.launched || (!state.options.aqua && p.turnsTaken >= TURNS)
 /** @param {Player} p */
 export const mustBoost = (p) => p.hand.length >= HAND_LIMIT
-/** Turns a player did not use, scored when they launch early. @param {Player} p */
+/**
+ * Turns a player had left when they launched, which score; with the aqua option, turns past TURNS
+ * count as negative.
+ * @param {Player} p
+ */
 export const turnsUnused = (p) => p.launched ? TURNS - p.turnsTaken : 0
 
 /** @param {GameState} state */
@@ -131,12 +161,12 @@ export const topCard = (state, deck) => state.decks[deck][0] ?? null
 export const cardsLeft = (state, deck) => state.decks[deck].length
 
 /**
- * Moves a card from a player's hand to the bottom of its deck, as a discard or a budget cut does,
- * and logs it as "Ann <verb> Dumbo to the bottom of the thrusters deck".
- * @param {GameState} state @param {number} playerIndex @param {number} handIndex @param {string} verb
- * @returns {GameState}
+ * Moves a card from a player's hand to the bottom of its deck, as a discard, a budget cut or a sale
+ * does. Returns the new state, the player and card names for the caller's log line, and where the
+ * card went: "the bottom of the thrusters deck".
+ * @param {GameState} state @param {number} playerIndex @param {number} handIndex
  */
-function handToDeck(state, playerIndex, handIndex, verb) {
+function handToDeck(state, playerIndex, handIndex) {
   const next = copy(state)
   const me = next.players[playerIndex]
   if (!me) throw new Error('No such player')
@@ -145,8 +175,7 @@ function handToDeck(state, playerIndex, handIndex, verb) {
   me.hand.splice(handIndex, 1)
   const deck = cardById(id).deck
   next.decks[deck].push(id)
-  next.log.push(`${me.name} ${verb} ${cardById(id).name} to the bottom of the ${DECK_LABEL[deck].toLowerCase()} deck`)
-  return next
+  return {next, me, card: cardById(id).name, place: `the bottom of the ${DECK_LABEL[deck].toLowerCase()} deck`}
 }
 
 /** The support decks a card sends you to: one per kind of support it needs. @param {Card} card @returns {Deck[]} */
@@ -165,7 +194,7 @@ function passTurn(state) {
   const n = state.players.length
   for (let i = 1; i <= n; i++) {
     const next = (state.current + i) % n
-    if (!isFinished(state.players[next])) {
+    if (!isFinished(state, state.players[next])) {
       state.current = next
       rollEvents(state)
       return
@@ -176,7 +205,7 @@ function passTurn(state) {
 
 /** The last round every player still building has finished. @param {GameState} state */
 export function roundsComplete(state) {
-  const building = state.players.filter(p => !isFinished(p))
+  const building = state.players.filter(p => !isFinished(state, p))
   return building.length ? Math.min(...building.map(p => p.turnsTaken)) : TURNS
 }
 
@@ -200,7 +229,7 @@ function happened(state, round, kind, text) {
  * @param {GameState} state @param {number} round
  */
 function budgetCuts(state, round) {
-  const hit = state.players.filter(p => !isFinished(p) && p.hand.length)
+  const hit = state.players.filter(p => !isFinished(state, p) && p.hand.length)
   for (const p of hit) p.budgetCut = true
   happened(state, round, 'budgetCuts', hit.length
     ? `After round ${round}, budget cuts: ${listNames(hit.map(p => p.name))} must ${hit.length > 1 ? 'each ' : ''}return a card from hand to the bottom of its deck`
@@ -216,7 +245,7 @@ function budgetCuts(state, round) {
 function padExplosion(state, round) {
   const losses = []
   for (const p of state.players) {
-    if (isFinished(p) || !p.stack.length) continue
+    if (isFinished(state, p) || !p.stack.length) continue
     const masses = stackCards(p).map(cardMass)
     const heaviest = Math.max(...masses)
     const i = masses.lastIndexOf(heaviest)
@@ -230,20 +259,21 @@ function padExplosion(state, round) {
 }
 
 /**
- * When a round finishes, rolls the event for it (EVENT_ROUNDS only). Mutates `state`.
+ * When a round finishes, rolls the event for it (EVENT_ROUNDS only, counted round the cycle of
+ * TURNS). Mutates `state`.
  * @param {GameState} state
  */
 function rollEvents(state) {
   const done = roundsComplete(state)
   for (let round = state.roundsDone + 1; round <= done; round++) {
-    if (!EVENT_ROUNDS.includes(round)) continue
+    if (!EVENT_ROUNDS.includes(cycleRound(round))) continue
     const [x, rng] = random(state.rng)
     state.rng = rng
     const {randomEvents} = state.options
     if (x < INSPIRATION_CHANCE) {
       cycleDecks(state)
       happened(state, round, 'inspiration', `After round ${round}, inspiration struck: every deck's top card went to the bottom`)
-    } else if (randomEvents && x < INSPIRATION_CHANCE + BUDGET_CUTS_CHANCE && BUDGET_CUTS_ROUNDS.includes(round)) {
+    } else if (randomEvents && x < INSPIRATION_CHANCE + BUDGET_CUTS_CHANCE && BUDGET_CUTS_ROUNDS.includes(cycleRound(round))) {
       budgetCuts(state, round)
     } else if (randomEvents && x >= INSPIRATION_CHANCE + BUDGET_CUTS_CHANCE && x < INSPIRATION_CHANCE + BUDGET_CUTS_CHANCE + PAD_EXPLOSION_CHANCE) {
       padExplosion(state, round)
@@ -257,12 +287,33 @@ function rollEvents(state) {
 /** Whether a player still owes a card to budget cuts. @param {Player} p */
 export const owesBudgetCut = (p) => !!p.budgetCut
 
-/** Throws unless the active player may take, boost or seek inspiration. @param {GameState} state @param {boolean} [boosting] */
-function mayAct(state, boosting = false) {
+/** What else a player with a full hand may do: ", sell a card or take income" with bank sales. @param {GameOptions} options */
+export const fullHandChoices = (options) => !options.aqua ? '' : options.sales ? ', sell a card or take income' : ' or take income'
+
+/**
+ * Throws unless the active player may act this turn. Boosting, taking income and selling are
+ * allowed with a full hand. @param {GameState} state @param {boolean} [fullHandOk]
+ */
+function mayAct(state, fullHandOk = false) {
   const player = activePlayer(state)
   if (state.acted) throw new Error(`${player.name} has already acted this turn; end the turn or launch`)
   if (owesBudgetCut(player)) throw new Error(`${player.name} must first return a card to budget cuts`)
-  if (!boosting && mustBoost(player)) throw new Error(`${player.name} has ${player.hand.length} cards in hand and must boost`)
+  if (!fullHandOk && mustBoost(player)) {
+    throw new Error(`${player.name} has ${player.hand.length} cards in hand and must boost${fullHandChoices(state.options)}`)
+  }
+}
+
+/**
+ * With the aqua option, takes `cost` aqua from the active player, or throws if they are short, and
+ * returns " (2 aqua)" for the log, or nothing when it is free. Mutates `state`.
+ * @param {GameState} state @param {number} cost @param {string} what
+ */
+function payAqua(state, cost, what) {
+  if (!state.options.aqua || !cost) return ''
+  const me = state.players[state.current]
+  if (me.aqua < cost) throw new Error(`${what} costs ${cost} aqua; ${me.name} has ${me.aqua}`)
+  me.aqua -= cost
+  return ` (${cost} aqua)`
 }
 
 /**
@@ -273,16 +324,29 @@ function mayAct(state, boosting = false) {
 export function budgetCut(state, handIndex) {
   const player = activePlayer(state)
   if (!owesBudgetCut(player)) throw new Error(`${player.name} does not owe a card to budget cuts`)
-  const next = handToDeck(state, state.current, handIndex, 'returned')
-  next.players[next.current].budgetCut = false
+  const {next, me, card, place} = handToDeck(state, state.current, handIndex)
+  me.budgetCut = false
+  next.log.push(`${me.name} returned ${card} to ${place}`)
   return next
 }
 
-/** Draws a take from `deck`: its top card, then the top card of each support deck that card lists. Mutates `state`. @param {GameState} state @param {Deck} deck */
+/**
+ * Whether the active player can pay for a take's support cards: always, except with the aqua option
+ * and less aqua than a take with supports costs. Then they take only the top card.
+ * @param {GameState} state
+ */
+export const affordsSupports = (state) => !state.options.aqua || state.players[state.current].aqua >= takeCost(2)
+
+/**
+ * Draws a take from `deck` for the active player: its top card, then the top card of each support
+ * deck that card lists, if they can pay for them. Mutates `state`.
+ * @param {GameState} state @param {Deck} deck
+ */
 function drawTake(state, deck) {
   const main = state.decks[deck].shift()
   if (!main) throw new Error(`The ${DECK_LABEL[deck].toLowerCase()} deck is empty`)
   const cards = [main]
+  if (!affordsSupports(state)) return cards
   for (const support of supportDecks(cardById(main))) {
     const card = state.decks[support].shift()
     if (card) cards.push(card)
@@ -291,8 +355,8 @@ function drawTake(state, deck) {
 }
 
 /**
- * The cards taking from `deck` would give, first the deck's top card and then its supports. A card
- * that needs a support from its own deck gets the card under it.
+ * The cards taking from `deck` would give the active player, first the deck's top card and then its
+ * supports. A card that needs a support from its own deck gets the card under it.
  * @param {GameState} state @param {Deck} deck @returns {string[]}
  */
 export function previewTake(state, deck) {
@@ -300,7 +364,9 @@ export function previewTake(state, deck) {
 }
 
 /**
- * Takes the top card of `deck`, then the top card of each support deck that card lists.
+ * Takes the top card of `deck`, then the top card of each support deck that card lists. With the
+ * aqua option this costs takeCost of the cards taken, and a player with 1 aqua takes only the top
+ * card.
  * @param {GameState} state @param {Deck} deck @returns {GameState}
  */
 export function take(state, deck) {
@@ -308,8 +374,9 @@ export function take(state, deck) {
   const next = copy(state)
   const me = next.players[next.current]
   const [main, ...supports] = drawTake(next, deck)
+  const paid = payAqua(next, takeCost(1 + supports.length), `Taking ${plural(1 + supports.length, 'card')}`)
   me.hand.push(main, ...supports)
-  next.log.push(`${me.name} took ${cardById(main).name}${supports.length ? `, plus ${supports.map(id => cardById(id).name).join(' and ')}` : ''}`)
+  next.log.push(`${me.name} took ${cardById(main).name}${supports.length ? `, plus ${supports.map(id => cardById(id).name).join(' and ')}` : ''}${paid}`)
   next.acted = true
   return next
 }
@@ -322,9 +389,22 @@ export const boostMass = (hand, picks) =>
   picks.reduce((sum, p) => sum + cardMass({uid: '', card: cardById(hand[p.index]), heavy: !!p.heavy}), 0)
 
 /**
+ * Why the active player cannot boost these picks, or an empty string if they can: one boost lifts at
+ * most BOOST_MASS_LIMIT, unless a single heavier card goes up alone; with the aqua option instead,
+ * each mass costs 1 aqua.
+ * @param {GameState} state @param {{index: number, heavy?: boolean}[]} picks
+ */
+export function boostProblem(state, picks) {
+  const me = state.players[state.current]
+  const mass = boostMass(me.hand, picks)
+  if (state.options.aqua) return mass > me.aqua ? `Boosting mass ${mass} costs ${mass} aqua; ${me.name} has ${me.aqua}` : ''
+  return picks.length > 1 && mass > BOOST_MASS_LIMIT ? `One boost lifts at most ${BOOST_MASS_LIMIT} mass; those cards weigh ${mass}` : ''
+}
+
+/**
  * Boosts cards from hand into the stack. Each pick names a card in hand by its index; a radiator
  * also says which side is up. Together the cards may weigh at most BOOST_MASS_LIMIT, unless a
- * single heavier card goes up alone.
+ * single heavier card goes up alone; with the aqua option instead, the boost costs 1 aqua per mass.
  * @param {GameState} state @param {{index: number, heavy?: boolean}[]} picks @returns {GameState}
  */
 export function boost(state, picks) {
@@ -333,16 +413,17 @@ export function boost(state, picks) {
   if (!picks.length) throw new Error('Pick at least one card to boost')
   const indexes = new Set(picks.map(p => p.index))
   if (indexes.size !== picks.length || picks.some(p => p.index < 0 || p.index >= player.hand.length)) throw new Error('Those cards are not all in hand')
-  const mass = boostMass(player.hand, picks)
-  if (picks.length > 1 && mass > BOOST_MASS_LIMIT) throw new Error(`One boost lifts at most ${BOOST_MASS_LIMIT} mass; those cards weigh ${mass}`)
+  const problem = boostProblem(state, picks)
+  if (problem) throw new Error(problem)
   const next = copy(state)
   const me = next.players[next.current]
+  const paid = payAqua(next, boostMass(player.hand, picks), '')
   for (const pick of picks) {
     const id = me.hand[pick.index]
     me.stack.push({uid: `s${next.nextUid++}`, id, heavy: !!cardById(id).radiator && !!pick.heavy})
   }
   me.hand = me.hand.filter((_, i) => !indexes.has(i))
-  next.log.push(`${me.name} boosted ${picks.map(p => cardById(player.hand[p.index]).name).join(', ')}`)
+  next.log.push(`${me.name} boosted ${picks.map(p => cardById(player.hand[p.index]).name).join(', ')}${paid}`)
   next.acted = true
   return next
 }
@@ -352,8 +433,8 @@ export function boost(state, picks) {
  * @param {GameState} state @param {number} playerIndex @param {{hand: number}} which @returns {GameState}
  */
 export function discard(state, playerIndex, which) {
-  const next = handToDeck(state, playerIndex, which.hand, 'discarded')
-  const me = next.players[playerIndex]
+  const {next, me, card, place} = handToDeck(state, playerIndex, which.hand)
+  next.log.push(`${me.name} discarded ${card} to ${place}`)
   // With nothing left in hand, there is nothing to give up to budget cuts.
   if (!me.hand.length) me.budgetCut = false
   return next
@@ -361,13 +442,15 @@ export function discard(state, playerIndex, which) {
 
 /**
  * Decommissions a card from a player's stack back to their hand (E7), for instance to boost a
- * radiator again with its other side up. This does not use a turn.
+ * radiator again with its other side up. This does not use a turn. A player who owes a card to
+ * budget cuts must return one from hand first, so a card from the stack cannot pay the cut.
  * @param {GameState} state @param {number} playerIndex @param {string} uid @returns {GameState}
  */
 export function decommission(state, playerIndex, uid) {
   const next = copy(state)
   const me = next.players[playerIndex]
   if (!me) throw new Error('No such player')
+  if (owesBudgetCut(me)) throw new Error(`${me.name} must first return a card from hand to budget cuts`)
   const i = me.stack.findIndex(en => en.uid === uid)
   if (i < 0) throw new Error('That card is not in the stack')
   const [entry] = me.stack.splice(i, 1)
@@ -386,22 +469,58 @@ export function inspire(state) {
   return next
 }
 
-/** The active player ends their turn after taking, boosting or seeking inspiration. @param {GameState} state @returns {GameState} */
+/**
+ * With the aqua option, the active player takes a turn of income (aquaIncome) instead of taking,
+ * boosting or seeking inspiration. They may do this with a full hand.
+ * @param {GameState} state @returns {GameState}
+ */
+export function income(state) {
+  if (!state.options.aqua) throw new Error('This game does not use aqua')
+  mayAct(state, true)
+  const next = copy(state)
+  const me = next.players[next.current]
+  const gained = aquaIncome(next.options.sales)
+  me.aqua += gained
+  next.log.push(`${me.name} took ${gained} aqua of income (now ${me.aqua})`)
+  next.acted = true
+  return next
+}
+
+/**
+ * With bank sales, the active player sells a card from hand to the bank for AQUA_SALE aqua, instead
+ * of taking, boosting or seeking inspiration; the card goes to the bottom of its deck. They may do
+ * this with a full hand.
+ * @param {GameState} state @param {number} handIndex @returns {GameState}
+ */
+export function sell(state, handIndex) {
+  if (!state.options.aqua || !state.options.sales) throw new Error('This game does not have bank sales')
+  mayAct(state, true)
+  const {next, me, card, place} = handToDeck(state, state.current, handIndex)
+  me.aqua += AQUA_SALE
+  next.log.push(`${me.name} sold ${card} to the bank for ${AQUA_SALE} aqua (now ${me.aqua}); it went to ${place}`)
+  next.acted = true
+  return next
+}
+
+/** The active player ends their turn after acting. @param {GameState} state @returns {GameState} */
 export function endTurn(state) {
   const player = activePlayer(state)
-  if (!state.acted) throw new Error(`${player.name} must take, boost or seek inspiration first, or launch`)
+  if (!state.acted) throw new Error(`${player.name} must act first, or launch`)
   const next = copy(state)
   next.players[next.current].turnsTaken++
   passTurn(next)
   return next
 }
 
-/** Turns the active player would have to spare if they launched now. @param {GameState} state */
+/** Turns the active player would have to spare if they launched now; with the aqua option, negative past TURNS. @param {GameState} state */
 export const turnsToSpare = (state) => TURNS - state.players[state.current].turnsTaken - (state.acted ? 1 : 0)
+
+/** "with 3 turns to spare", or past the turn limit "2 turns late". @param {number} spare */
+export const spareText = (spare) => spare >= 0 ? `with ${plural(spare, 'turn')} to spare` : `${plural(-spare, 'turn')} late`
 
 /**
  * The active player launches, instead of acting or after it: their game ends, and the turns they
- * did not use score.
+ * did not use score (with the aqua option, turns past TURNS cost as much).
  * @param {GameState} state @returns {GameState}
  */
 export function launch(state) {
@@ -412,7 +531,7 @@ export function launch(state) {
   if (next.acted) me.turnsTaken++
   me.launched = true
   me.budgetCut = false
-  next.log.push(`${me.name} launched with ${spare} turn${spare === 1 ? '' : 's'} to spare`)
+  next.log.push(`${me.name} launched ${spareText(spare)}`)
   passTurn(next)
   return next
 }

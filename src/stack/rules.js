@@ -120,8 +120,8 @@ const thermsOf = (cards) => cards.reduce((s, sc) => s + sc.card.requires.therms,
 /** @param {StackCard[]} cards */
 const names = (cards) => cards.map(sc => sc.card.name).join(', ')
 
-/** @param {number} n @param {string} word */
-const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+/** "1 Therm", "2 Therms". @param {number} n @param {string} word */
+export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
 
 /** "an e generator", "a ⟛ generator", "an X or 💣 reactor". @param {string} what */
 const article = (what) => /^[eX]/.test(what) ? `an ${what}` : `a ${what}`

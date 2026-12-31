@@ -17,6 +17,13 @@ button.Primary:hover:not(:disabled) { border-color: #7fb6ff; }
 .Player-name { font-weight: 700; font-size: 16px; }
 .Player-turn, .Player-counts { color: var(--muted); font-size: 13px; }
 .Player-score { font-size: 20px; font-weight: 700; color: var(--good); }
+/* With the aqua option: a player's aqua, a drop for each, and the count. */
+.Aqua { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 1px; color: var(--water); font-size: 13px; }
+.Aqua .Icon { width: 13px; height: 13px; }
+.Aqua-count { margin-left: 5px; font-weight: 700; color: #5aaeff; }
+.Turn-aqua { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 14px; margin: 2px 0 8px; }
+.Turn-aqua .Aqua { font-size: 16px; }
+.Turn-aqua .Aqua .Icon { width: 20px; height: 20px; }
 .Player-score--none { font-size: 14px; color: var(--muted); font-weight: 400; }
 
 .Turn { display: grid; grid-template-columns: minmax(320px, 1fr) minmax(320px, 1fr); gap: 12px; align-items: start; }
@@ -104,6 +111,8 @@ button.Primary:hover:not(:disabled) { border-color: #7fb6ff; }
 @keyframes banner-flash-red { from { background: #ff8a5c; } to { background: #ffd2c0; } }
 @keyframes banner-flash-green { from { background: #b7e88a; } to { background: #e6f8d6; } }
 .Setup-option { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; color: var(--muted); }
+.Setup-option--sub { margin-left: 22px; }
+.Setup-option.is-disabled { opacity: 0.5; }
 @keyframes banner-flash {
   from { background: #ffd000; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
   to { background: #fff6c2; box-shadow: 0 0 0 6px rgba(255, 208, 0, 0.45), 0 6px 24px rgba(0, 0, 0, 0.5); }

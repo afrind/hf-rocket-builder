@@ -5,8 +5,10 @@ import assert from 'node:assert/strict'
 
 import {
   DECKS, EVENT_ROUNDS, newGame, take, boost, boostMass, discard, decommission, launch, inspire, endTurn, turnsToSpare, budgetCut, owesBudgetCut, mustBoost, cardsLeft, supportDecks, cardById, turnsUnused, topCard, previewTake,
+  income, sell, AQUA_START, isFinished,
 } from '../src/game/game.js'
-import {scoreRocket, rocketParts, tanksForBurns, fuelPoints, thrustPoints, fliesAfterIndustrializing, SCORING} from '../src/game/scoring.js'
+import {scoreRocket, rocketParts, rocketStatus, tanksForBurns, fuelPoints, thrustPoints, fliesAfterIndustrializing, SCORING} from '../src/game/scoring.js'
+import {stackStatus, DEFAULT_SETTINGS} from '../src/stack/rules.js'
 import cardData from '../src/stack/cards.json' with {type: 'json'}
 
 /** @typedef {import('../src/stack/rules.js').StackCard} StackCard */
@@ -73,7 +75,7 @@ describe('turns', () => {
 
   test('after acting, the turn stays open until the player ends it', () => {
     const g = newGame(['Ann', 'Bo'], 1)
-    assert.throws(() => endTurn(g), /must take, boost or seek inspiration first/)
+    assert.throws(() => endTurn(g), /must act first/)
     const acted = take(g, 'thruster')
     assert.equal(acted.current, 0)
     assert.equal(acted.players[0].turnsTaken, 0)
@@ -326,6 +328,16 @@ describe('turns', () => {
     assert.match(cut(['Alan', 'Bo']), /budget cuts: Alan and Bo must each return a card/)
   })
 
+  test('a player who owes budget cuts cannot decommission a card to pay them', () => {
+    let g = newGame(['Ann'], 1)
+    g.players[0].hand = [id('CVD Molding')]
+    g.players[0].stack = [{uid: 's1', id: id('Nuclear Drill'), heavy: false}]
+    g.players[0].budgetCut = true
+    assert.throws(() => decommission(g, 0, 's1'), /must first return a card from hand to budget cuts/)
+    g = budgetCut(g, 0)
+    assert.deepEqual(decommission(g, 0, 's1').players[0].hand, [id('Nuclear Drill')], 'once the cut is paid, decommissioning works again')
+  })
+
   test('launching settles budget cuts, so the player is not left owing a card', () => {
     const g = newGame(['Ann', 'Bo'], 1, {randomEvents: true})
     g.players[0].hand = [id('Dumbo')]
@@ -370,6 +382,119 @@ describe('turns', () => {
     assert.equal(g.current, 1, 'Bo keeps playing after Ann launches')
     g = launch(g)
     assert.equal(g.over, true)
+  })
+})
+
+describe('aqua', () => {
+  /** A one-player game with the aqua option and the named cards in hand. @param {...string} hand */
+  const aquaGame = (...hand) => {
+    const g = newGame(['Ann'], 1, {randomEvents: false, aqua: true})
+    g.players[0].hand = hand.map(id)
+    return g
+  }
+
+  test('with the aqua option players start with 6 aqua; without it, none', () => {
+    assert.equal(AQUA_START, 6)
+    assert.deepEqual(newGame(['Ann', 'Bo'], 1, {randomEvents: false, aqua: true}).players.map(p => p.aqua), [6, 6])
+    assert.deepEqual(newGame(['Ann', 'Bo'], 1).players.map(p => p.aqua), [0, 0])
+  })
+
+  test('a take costs 1 aqua for a lone card and 2 for a card with supports', () => {
+    const lone = take(stackDeck(aquaGame(), 'Photon Heliogyro'), 'thruster')
+    assert.equal(lone.players[0].aqua, 5)
+    assert.match(lone.log[lone.log.length - 1], /took Photon Heliogyro \(1 aqua\)$/)
+    assert.equal(take(stackDeck(aquaGame(), 'Dumbo'), 'thruster').players[0].aqua, 4, 'a card and one support')
+    const three = take(stackDeck(aquaGame(), 'Blackbody-Pumped Laser'), 'robonaut')
+    assert.equal(three.players[0].hand.length, 3)
+    assert.equal(three.players[0].aqua, 4, 'a card and two supports')
+  })
+
+  test('with 1 aqua a card with supports comes alone; with none, a take is refused', () => {
+    const g = stackDeck(aquaGame(), 'Dumbo')
+    g.players[0].aqua = 1
+    const reactor = topCard(g, 'reactor')
+    assert.deepEqual(previewTake(g, 'thruster'), [id('Dumbo')])
+    const next = take(g, 'thruster')
+    assert.deepEqual(next.players[0].hand, [id('Dumbo')])
+    assert.equal(next.players[0].aqua, 0)
+    assert.equal(topCard(next, 'reactor'), reactor, 'the support stays in its deck')
+    assert.throws(() => take(next, 'thruster'), /already acted/)
+    g.players[0].aqua = 0
+    assert.throws(() => take(g, 'thruster'), /Taking 1 card costs 1 aqua; Ann has 0/)
+  })
+
+  test('a boost costs 1 aqua per mass, without the 4-mass limit', () => {
+    const g = aquaGame('CVD Molding', 'Nuclear Drill', 'Bubble Membrane', 'Project Orion')
+    const picks = [{index: 0}, {index: 1}, {index: 2, heavy: true}]
+    assert.equal(boostMass(g.players[0].hand, picks), 5)
+    const next = boost(g, picks)
+    assert.equal(next.players[0].stack.length, 3)
+    assert.equal(next.players[0].aqua, 1)
+    assert.match(next.log[next.log.length - 1], /Bubble Membrane \(5 aqua\)$/)
+    assert.throws(() => boost(g, [{index: 3}, {index: 1}]), /Boosting mass 7 costs 7 aqua; Ann has 6/)
+    g.players[0].aqua = 0
+    assert.equal(boost(g, [{index: 2}]).players[0].stack.length, 1, 'a light radiator side weighs 0 and goes up free')
+  })
+
+  test('income brings 2 aqua and uses the turn, even with a full hand', () => {
+    const g = aquaGame('CVD Molding', 'Nuclear Drill', 'Bubble Membrane', 'Project Orion')
+    assert.throws(() => take(g, 'thruster'), /must boost or take income/)
+    const next = income(g)
+    assert.equal(next.players[0].aqua, 8)
+    assert.equal(next.acted, true)
+    assert.match(next.log[next.log.length - 1], /Ann took 2 aqua of income \(now 8\)$/)
+    assert.throws(() => income(next), /already acted/)
+    assert.equal(endTurn(next).players[0].turnsTaken, 1)
+    assert.throws(() => income(newGame(['Ann'], 1)), /does not use aqua/)
+    assert.throws(() => sell(g, 0), /does not have bank sales/)
+  })
+
+  test('with bank sales, income is 1 aqua, and selling a card brings 3 and sends it to the bottom of its deck', () => {
+    const g = newGame(['Ann'], 1, {randomEvents: false, aqua: true, sales: true})
+    g.players[0].hand = ['CVD Molding', 'Nuclear Drill', 'Bubble Membrane', 'Project Orion'].map(id)
+    assert.equal(income(g).players[0].aqua, 7)
+    assert.throws(() => take(g, 'thruster'), /must boost, sell a card or take income/)
+    const sold = sell(g, 1)
+    assert.equal(sold.players[0].aqua, 9)
+    assert.deepEqual(sold.players[0].hand, ['CVD Molding', 'Bubble Membrane', 'Project Orion'].map(id))
+    assert.equal(sold.decks.robonaut[sold.decks.robonaut.length - 1], id('Nuclear Drill'))
+    assert.equal(sold.acted, true)
+    assert.match(sold.log[sold.log.length - 1], /^Ann sold Nuclear Drill to the bank for 3 aqua \(now 9\); it went to the bottom of the robonauts deck$/)
+    assert.throws(() => sell(sold, 0), /already acted/)
+    assert.throws(() => sell(g, 9), /not in hand/)
+  })
+
+  test('without a turn limit, the game runs past 12 turns, and its event rolls go round again', () => {
+    let g = newGame(['Ann'], 3, {randomEvents: false, aqua: true})
+    for (let i = 0; i < 14; i++) g = endTurn(income(g))
+    assert.equal(g.over, false)
+    assert.equal(isFinished(g, g.players[0]), false)
+    assert.equal(g.players[0].turnsTaken, 14)
+    assert.deepEqual(g.events.map(ev => ev.round), [...EVENT_ROUNDS, 13], 'round 13 rolls like round 1')
+    assert.equal(turnsToSpare(g), -2)
+    g = launch(g)
+    assert.equal(g.over, true)
+    assert.equal(turnsUnused(g.players[0]), -2)
+    assert.match(g.log[g.log.length - 1], /Ann launched 2 turns late$/)
+  })
+
+  test('each turn past 12 costs a point at launch', () => {
+    const late = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'), {turnsUnused: -3})
+    assert.deepEqual(late.lines.filter(l => l.label === 'Late launch').map(l => [l.points, l.detail]), [[-3, '3 turns past 12']])
+    assert.equal(late.total, 9 - 3)
+  })
+
+  test('aqua left at launch counts toward the fuel tanks for 3 burns', () => {
+    // The example rocket from the scoring tests needs 4 tanks.
+    const stack = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding')
+    const fuel = (/** @type {number|undefined} */ aqua) => {
+      const line = scoreRocket(stack, {aqua}).lines.find(l => l.label === 'Fuel for 3 burns')
+      return [line?.points, line?.detail]
+    }
+    assert.deepEqual(fuel(undefined), [0, '4 tanks'])
+    assert.deepEqual(fuel(0), [0, '4 tanks − 0 aqua on hand = 4'])
+    assert.deepEqual(fuel(3), [6, '4 tanks − 3 aqua on hand = 1'])
+    assert.deepEqual(fuel(9), [6, '4 tanks − 9 aqua on hand = 0'])
   })
 })
 
@@ -520,6 +645,57 @@ describe('scoring', () => {
     assert.deepEqual(fliesAfterIndustrializing(s, 'r0', 'r0', 'r2'), {flies: false, detail: 'Nuclear Drill is also the robonaut, so it stays behind'})
   })
 
+  test('another thruster left behind after industrializing, such as a sail, keeps the rocket flying', () => {
+    // A reported stack: Nuclear Drill thrusts and prospects, so it stays behind. Without it, the
+    // refinery and their supports, the heliogyro is left at wisp weight with net thrust 2, and it
+    // does not need the radiator.
+    const s = rocket('Photon Heliogyro', 'Nuclear Drill', 'Rubbia Thin Film Fission Hohlraum', 'AMTEC Thermoelectric', 'Magma Electrolysis', 'Qu Tube')
+    assert.deepEqual(fliesAfterIndustrializing(s, 'r1', 'r1', 'r4'), {flies: true,
+      detail: 'Nuclear Drill stays behind as the robonaut, but Photon Heliogyro still flies without Nuclear Drill, Magma Electrolysis, Rubbia Thin Film Fission Hohlraum and AMTEC Thermoelectric (net thrust 2), with Qu Tube decommissioned too'})
+    const score = scoreRocket(s)
+    assert.equal(score.valid, true)
+    assert.ok(score.lines.some(l => l.label === 'Flies after industrializing' && !l.missed), JSON.stringify(score.lines))
+  })
+
+  test('after industrializing, the cards the flying thruster does not need are decommissioned, so they do not weigh it down', () => {
+    // Hall Effect loses Cascade Photovoltaic with the robonaut and refinery. Left aboard with the
+    // reactor, its mass 2 would make dry mass 5 (scout), and the sail could only coast.
+    const s = rocket('Photon Kite Sail', 'Hall Effect', 'Flywheel Tractor', 'Atomic Layer Deposition', 'Cascade Photovoltaic', 'D-T Fusion Tokamak')
+    assert.deepEqual(fliesAfterIndustrializing(s, 'r1', 'r2', 'r3'), {flies: true,
+      detail: 'Hall Effect stops working, but Photon Kite Sail still flies without Flywheel Tractor, Atomic Layer Deposition and Cascade Photovoltaic (net thrust 2), with D-T Fusion Tokamak and Hall Effect decommissioned too'})
+  })
+
+  test('a radiator the flying thruster still needs stays aboard; a spare one is decommissioned', () => {
+    // Pebble Bed Fission needs cooling: Mo / Li Heat Pipe (mass 1) gives enough, so the heavy-side Qu Tube (mass 4) goes.
+    const s = rocket('Monoatomic Plug Nozzle', 'Pebble Bed Fission', 'Qu Tube@heavy', 'Mo / Li Heat Pipe', 'Nuclear Drill', 'Cermet NERVA Fission', 'CVD Molding')
+    assert.deepEqual(fliesAfterIndustrializing(s, 'r0', 'r4', 'r6'), {flies: true,
+      detail: 'Monoatomic Plug Nozzle still works without Nuclear Drill, CVD Molding and Cermet NERVA Fission (net thrust 9), with Qu Tube decommissioned too'})
+  })
+
+  test('when the thrusting robonaut stays behind, the line names the thrusters that cannot fly without it', () => {
+    // Dumbo needs Cermet, which leaves with the drill.
+    const s = rocket('Nuclear Drill', 'Cermet NERVA Fission', 'CVD Molding', 'Dumbo')
+    assert.deepEqual(fliesAfterIndustrializing(s, 'r0', 'r0', 'r2'),
+      {flies: false, detail: 'Nuclear Drill is also the robonaut, so it stays behind, and Dumbo cannot fly without CVD Molding and Cermet NERVA Fission'})
+  })
+
+  test('a refinery needs no cooling, and nor do the supports it uses', () => {
+    // Magma Electrolysis needs AMTEC, which needs a reactor: 2 Therms, and Qu Tube gives only 1.
+    const s = rocket('Photon Heliogyro', 'Nuclear Drill', 'Rubbia Thin Film Fission Hohlraum', 'AMTEC Thermoelectric', 'Magma Electrolysis', 'Qu Tube')
+    const engine = stackStatus(s, DEFAULT_SETTINGS)
+    assert.deepEqual([engine.get('r3')?.status, engine.get('r4')?.status], ['no', 'no'], 'by J3 both are short of Therms')
+    const game = rocketStatus(s)
+    assert.deepEqual(game.get('r4'), {status: 'ok', reason: 'Needs no cooling: a refinery only industrializes, which ignores Therms (J2d)'})
+    assert.deepEqual(game.get('r3'), {status: 'ok', reason: 'Works for Magma Electrolysis, which needs no cooling (J2d)'})
+    assert.equal(scoreRocket(s).refinery, 'r4')
+  })
+
+  test('a refinery still needs every support in the stack', () => {
+    const s = rocket('Nuclear Drill', 'Cermet NERVA Fission', 'Magma Electrolysis')
+    assert.equal(rocketStatus(s).get('r2')?.status, 'no')
+    assert.match(scoreRocket(s).reason ?? '', /refinery/)
+  })
+
   test('a robonaut whose only support cannot support industry cannot industrialize, and the line says so', () => {
     // Magnetoshell Plasma Parachute is Rock Splitter's only generator, and it cannot support industry.
     const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Rock Splitter', 'CVD Molding', 'Magnetoshell Plasma Parachute'))
@@ -538,6 +714,8 @@ describe('scoring', () => {
     assert.equal(early.total, 12)
     const sail = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Photon Kite Sail'))
     assert.ok(sail.lines.some(l => l.label === 'Solar sail' && !l.missed && l.points === SCORING.sail), JSON.stringify(sail.lines))
-    assert.equal(sail.total, 9 + SCORING.sail, 'the sail weighs nothing, so only the bonus changes')
+    // The sail weighs nothing, so it adds its own bonus, and it flies on after industrializing.
+    assert.match(sail.lines.find(l => l.label === 'Flies after industrializing')?.detail ?? '', /Photon Kite Sail still flies without Nuclear Drill, CVD Molding and Cermet NERVA Fission/)
+    assert.equal(sail.total, 9 + SCORING.sail + SCORING.industrialize)
   })
 })
