@@ -11,7 +11,7 @@ button.Primary:hover:not(:disabled) { border-color: #7fb6ff; }
 .Rules table.Lines td:last-child { color: var(--muted); }
 
 .Game-main { display: flex; flex-direction: column; gap: 12px; padding: 12px; }
-.Players { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; }
+.Players { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 280px)); gap: 8px; }
 .Player { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
 .Player--current { border-color: var(--text); }
 .Player-name { font-weight: 700; font-size: 16px; }
@@ -27,7 +27,7 @@ button.Primary:hover:not(:disabled) { border-color: #7fb6ff; }
 .Turn h3 { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 
 /* The six decks, each with its face-up top card. */
-.Market { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 6px; }
+.Market { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
 .Market-deck { display: flex; flex-direction: column; gap: 6px; padding: 6px; border-radius: 8px; background: #101014; border: 1px solid var(--line); border-top: 3px solid var(--deck); }
 .Market-head { display: flex; justify-content: space-between; align-items: baseline; font-weight: 600; font-size: 13px; }
 .Market-count { font-size: 12px; font-weight: 400; color: var(--muted); }
@@ -42,22 +42,91 @@ button.Primary:hover:not(:disabled) { border-color: #7fb6ff; }
 .Market-deck--radiator, .Market-name--radiator { --deck: var(--radiator); }
 
 .CardList { display: flex; flex-direction: column; gap: 8px; }
-.HandCard { display: flex; flex-direction: column; gap: 4px; border-radius: 8px; padding: 2px; border: 2px solid transparent; }
+/* The hand and the stack, three across like the decks, so every card is the same width. */
+.CardGrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: start; }
+/* The stack fits as many columns as hold a readable card: three on a wide screen, two on a narrow one. */
+.CardGrid--fit { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); }
+.HandCard { display: flex; flex-direction: column; gap: 4px; border-radius: 8px; padding: 5px; border: 2px solid transparent; }
+.Turn-actions { display: flex; gap: 8px; }
 .HandCard--picked { border-color: #7fb6ff; background: #1b2330; }
-.SidePick { display: inline-flex; gap: 10px; margin-left: 8px; }
+.SidePick { display: flex; flex-wrap: wrap; gap: 4px 12px; padding-left: 2px; }
 .Role { font-size: 12px; font-weight: 600; color: #ffd98a; background: #3d3218; border-radius: 6px; padding: 1px 7px; }
 
 .ScoreCard h2 { font-size: 16px; }
+/* The rocket at a glance: its thrust triangle and its robonaut's ISRU and platform. */
+.RocketView { display: flex; gap: 24px; align-items: flex-start; margin: 4px 0 10px; }
+.RocketView-part { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 92px; max-width: 160px; text-align: center; }
+.RocketView-name { font-size: 12px; color: var(--muted); line-height: 1.25; }
+.RocketView-status { font-size: 11px; color: var(--bad); }
+.RocketView-isru.Badge { height: 52px; padding: 0 10px; font-size: 30px; border-radius: 10px; gap: 6px; margin: 22px 0 23px; }
+.RocketView-isru.Badge--needs { border-width: 3px; }
 .ScoreCard-total { font-size: 22px; font-weight: 700; color: var(--good); }
 .ScoreCard table.Lines { width: 100%; font-size: 14px; }
 .ScoreCard-detail { color: var(--muted); font-size: 13px; }
+.ScoreCard tr.missed td { color: var(--muted); opacity: 0.6; }
+.ScoreCard tr.missed td.num { text-decoration: line-through; }
 
 .Cover { text-align: center; padding: 40px 12px; }
 .Cover h2 { justify-content: center; font-size: 22px; }
 .Cover p { color: var(--muted); }
 
-.Results { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 12px; align-items: start; }
+.Results { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 460px)); gap: 12px; align-items: start; }
 .Results-player { display: flex; flex-direction: column; gap: 8px; }
 
 .Log ol { margin: 0; padding-left: 22px; color: var(--muted); font-size: 13px; line-height: 1.5; }
 .Log h3 { margin-top: 0; }
+
+/* The event roll after a round (inspiration, budget cuts, pad explosion or nothing): a banner that flashes in and stays until the next action. */
+.Banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: calc(100vw - 32px);
+  padding: 12px 14px 12px 18px;
+  border-radius: 10px;
+  background: #ffd000;
+  color: #241a00;
+  font-size: 16px;
+  font-weight: 700;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
+  animation: banner-flash 0.45s ease-in-out 4 alternate;
+}
+.Banner button { background: transparent; border-color: rgba(36, 26, 0, 0.4); color: inherit; }
+.Banner--padExplosion { background: #ff8a5c; animation-name: banner-flash-red; }
+.Banner--budgetCuts { background: #b7e88a; animation-name: banner-flash-green; }
+.Banner--none { background: #c9c9d3; color: #1c1c22; animation-name: banner-flash-grey; }
+@keyframes banner-flash-grey { from { background: #c9c9d3; } to { background: #ececf1; } }
+@keyframes banner-flash-red { from { background: #ff8a5c; } to { background: #ffd2c0; } }
+@keyframes banner-flash-green { from { background: #b7e88a; } to { background: #e6f8d6; } }
+.Setup-option { display: flex; align-items: center; gap: 6px; margin: 4px 0 10px; color: var(--muted); }
+@keyframes banner-flash {
+  from { background: #ffd000; box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5); }
+  to { background: #fff6c2; box-shadow: 0 0 0 6px rgba(255, 208, 0, 0.45), 0 6px 24px rgba(0, 0, 0, 0.5); }
+}
+
+/* The turn track: a dial of the turns beside the players, with a red disk on the current turn. */
+.Track { display: flex; align-items: center; gap: 12px; }
+.Track .Players { flex: 1; }
+.TurnDial { width: 150px; height: 150px; flex: none; }
+.TurnDial text { text-anchor: middle; dominant-baseline: central; font-weight: 700; font-size: 12px; }
+.TurnDial-turn path { stroke: var(--bg, #0b0b0e); stroke-width: 1.5; }
+.TurnDial-turn text { fill: #15151a; }
+.TurnDial-turn--blue path { fill: #5b9be6; }
+.TurnDial-turn--yellow path { fill: #f0c43a; }
+.TurnDial-turn--red path { fill: #e8615a; }
+.TurnDial-turn.is-past { opacity: 0.4; }
+.TurnDial-event line { stroke: #f4f4f6; stroke-width: 1.6; stroke-linecap: round; }
+.TurnDial-event line.TurnDial-eventShadow { stroke: #0b0b0e; stroke-width: 4.2; }
+.TurnDial-eventIcon { font-size: 13px; }
+.TurnDial-disk circle { fill: rgba(204, 0, 0, 0.85); stroke: #fff; stroke-width: 1.5; }
+.TurnDial-disk text { fill: #fff; font-size: 13px; }
+.TurnDial-center { fill: var(--muted); font-size: 11px; }
+.RocketView .Triangle { width: 112px; height: 97px; }
+.RocketView-mass { display: inline-flex; align-items: center; gap: 6px; height: 52px; margin: 22px 0 23px; padding: 0 12px; border-radius: 10px; border: 2px solid var(--line); background: var(--panel-2); font-size: 30px; font-weight: 700; }
+.RocketView-mass .Icon { width: 0.8em; height: 0.8em; color: var(--muted); }
+.RocketView-mass--heavy { border-color: var(--bad); color: var(--bad); }

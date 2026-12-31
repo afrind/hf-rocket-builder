@@ -9,6 +9,7 @@ const e = React.createElement
 
 /** @typedef {import('./rules.js').Card} Card */
 /** @typedef {import('./rules.js').RadiatorFace} RadiatorFace */
+/** @typedef {import('./rules.js').TriangleFace} TriangleFace */
 
 /** @param {string} sym */
 export const subtypeTitle = (sym) => SUBTYPE_LABEL[sym] ?? sym
@@ -109,5 +110,36 @@ export function CardFace({card, heavy = false, showAbility = true, showOtherOrie
     showAbility && card.ability && e('div', {className: 'CardFace-ability'}, card.ability),
     showOtherOrientation && other && e('div', {className: 'CardFace-other', title: `Stats with the ${heavy ? 'light' : 'heavy'} side up`},
       `${heavy ? 'Light' : 'Heavy'} side`, e(FaceStats, {face: other})),
+  )
+}
+
+/**
+ * A thrust triangle as the cards draw it: net thrust in the pink circle, fuel consumption in the
+ * white one, afterburn on top and a ▶ when it can be pushed. `dashed` draws it outlined with a
+ * dotted edge, for a thruster that is not operational. Without a triangle, it draws an empty
+ * dotted outline as a place for one.
+ * @param {{tri: TriangleFace|null, dashed?: boolean}} props
+ */
+export function TriangleBadge({tri, dashed = false}) {
+  const dottedEdge = {strokeWidth: 4, strokeDasharray: '7 6', strokeLinejoin: /** @type {const} */ ('round')}
+  if (!tri) {
+    return e('svg', {className: 'Triangle', viewBox: '0 0 130 112', role: 'img', 'aria-label': 'No thruster'},
+      e('polygon', {points: '65,6 124,107 6,107', fill: 'none', stroke: '#9a9aa6', ...dottedEdge}))
+  }
+  const fill = tri.fuelType === 'water' ? '#1e88e5' : '#8d8d8d'
+  const fuelSize = tri.fuel.length > 2 ? 12 : 18
+  return e('svg', {className: 'Triangle', viewBox: '0 0 130 112', role: 'img', 'aria-label': `Net thrust ${tri.net}, fuel consumption ${tri.fuel}${dashed ? ', not operational' : ''}`},
+    dashed
+      ? e('polygon', {points: '65,6 124,107 6,107', fill, fillOpacity: 0.18, stroke: fill, ...dottedEdge})
+      : e('polygon', {points: '65,4 126,108 4,108', fill}),
+    tri.afterburn !== null && e('g', null,
+      e('circle', {cx: 65, cy: 38, r: 13, fill: tri.afterburnUsed ? '#ffd000' : '#f39200'}),
+      e('text', {x: 65, y: 44, fontSize: 16, style: {fill: '#000'}}, String(tri.afterburn))),
+    tri.solar && e(Icon, {name: 'sun', x: 54, y: 56, width: 22, height: 22, style: {color: '#ffd000'}}),
+    e('circle', {cx: 38, cy: 86, r: 18, fill: '#e6007e'}),
+    e('text', {x: 38, y: 93, fontSize: 20}, String(tri.net)),
+    tri.push && e('polygon', {points: '59,90 73,97 59,104', fill: '#fff'}),
+    e('circle', {cx: 92, cy: 86, r: 18, fill: '#ffffff'}),
+    e('text', {x: 92, y: 86 + fuelSize / 3, fontSize: fuelSize, style: {fill}}, tri.fuel),
   )
 }

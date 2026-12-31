@@ -6,10 +6,14 @@
 // combination in the stack and keeps the best.
 
 import {DEFAULT_SETTINGS, bestChain, stackStatus, dryMass, forEachChain, cardRadHard, prospecting} from '../stack/rules.js'
-import {POSITIONS, positionOfDryMass, stripDryMass} from '../stack/fuelStrip.js'
+import {POSITIONS, MAX_WET_MASS, positionOfDryMass, stripDryMass} from '../stack/fuelStrip.js'
 
 /** @typedef {import('../stack/rules.js').StackCard} StackCard */
 /** @typedef {import('../stack/rules.js').Settings} Settings */
+/** @typedef {import('../stack/rules.js').TriangleFace} TriangleFace */
+/** The thruster to show, with the triangle to draw. @typedef {{uid: string, name: string, triangle: TriangleFace, operational: boolean}} ThrusterPart */
+/** The robonaut to show: how it prospects, and its ISRU after smelters. @typedef {{uid: string, name: string, platforms: string[], isru: number, operational: boolean}} RobonautPart */
+/** The stack's dry mass, its weight class, and whether it is light enough to move. @typedef {{mass: number, weightClass: string, canMove: boolean}} DryMassPart */
 
 /** Turns each player gets. */
 export const TURNS = 12
@@ -18,44 +22,63 @@ export const BURNS = 3
 
 /** Every points value, in one place so they are easy to tune. */
 export const SCORING = {
-  /** By dry mass, lower is better: the weight class of the empty rocket. */
+  /**
+   * By dry mass, lower is better: the weight class of the empty rocket. Transport is split at 11,
+   * where the fuel strip drops to one step per tank.
+   */
   dryMass: [
     {max: 1, points: 6, label: 'wisp'},
     {max: 4, points: 5, label: 'probe'},
     {max: 8, points: 3, label: 'scout'},
-    {max: 16, points: 1, label: 'transport'},
+    {max: 10, points: 1, label: 'transport'},
+    {max: 16, points: 0, label: 'transport'},
     {max: 23, points: 0, label: 'tug'},
   ],
-  /** By fuel tanks loaded to make BURNS burns, lower is better. */
+  /**
+   * By fuel tanks loaded to make BURNS burns, lower is better. Each tank past the last band costs
+   * fuelTankPenalty: gathering water takes about a turn a tank, like the early launch bonus.
+   */
   fuelTanks: [
-    {max: 0, points: 6},
-    {max: 3, points: 4},
-    {max: 8, points: 2},
-    {max: Infinity, points: 0},
+    {max: 1, points: 6},
+    {max: 3, points: 3},
+    {max: 5, points: 0},
+  ],
+  fuelTankPenalty: 1,
+  /** By net thrust, higher is better: a ladder, so each step up counts. The last band is open. */
+  thrust: [
+    {max: 2, points: -1},
+    {max: 4, points: 0},
+    {max: 6, points: 2},
+    {max: 8, points: 3},
+    {max: Infinity, points: 4},
   ],
   /** Lowest rad-hard in the stack is at least 6 minus net thrust. */
   radHard: 2,
-  /** Net thrust above 5, or above 8 (instead). */
-  thrustAbove5: 2,
-  thrustAbove8: 4,
+  /** The thruster burns dirt, which is easier to come by than water. */
+  dirtFuel: 1,
   /** The thruster still works after the robonaut, refinery and their generators and reactors leave. */
-  industrialize: 3,
+  industrialize: 2,
   /** An operational card that lets the stack enter aerobrakes safely. */
   parachute: 2,
+  /** A solar sail in the stack. */
+  sail: 2,
   /** Robonaut and refinery share a spectral type. */
   spectral: 2,
+  /** The robonaut prospects as a raygun or a buggy, not a missile. */
+  raygunOrBuggy: 1,
   /** The thruster works in the Neptune zone, so it does not depend on solar power. */
-  outerPlanets: 2,
-  /** Robonaut ISRU (with the stack's smelters) of 1 or less, or 4 or more. */
-  goodProspector: 2,
-  goodProspectorMax: 1,
-  poorProspector: -1,
-  poorProspectorMin: 4,
+  outerPlanets: 1,
+  /** Robonaut ISRU (after the stack's smelters) scores this minus the ISRU: 0 scores +3, 4 scores −1. */
+  prospectingBase: 3,
   /** Per turn left unused by launching early. */
   earlyLaunchPerTurn: 1,
 }
 
-/** @typedef {{label: string, points: number, detail: string}} ScoreLine */
+/**
+ * One line of a score. A missed bonus has `missed` set, scores 0, and says in `possible` what it
+ * would have been worth and in `detail` why it was missed.
+ * @typedef {{label: string, points: number, detail: string, missed?: boolean, possible?: number}} ScoreLine
+ */
 /**
  * @typedef {{
  *   valid: boolean, reason: string|null, total: number, lines: ScoreLine[],
@@ -65,59 +88,129 @@ export const SCORING = {
 
 /**
  * Fuel tanks to load so the rocket can make `burns` burns, walking the fuel strip up from its dry
- * mass (F1–F3). Tanks are whole, so the wet mass is rounded up to a whole number. Null when the
- * fuel would take the rocket past the top of the strip.
+ * mass (F1–F3). Tanks are whole, so the wet mass is rounded up to a whole number. Past the top of
+ * the strip (wet mass 32) each further step counts as a tank, as on the strip above mass 11.
  * @param {number} dryMassRaw @param {number} fuelPerBurn @param {number} [burns]
- * @returns {number|null}
  */
 export function tanksForBurns(dryMassRaw, fuelPerBurn, burns = BURNS) {
   const steps = Math.ceil(burns * fuelPerBurn - 1e-9)
   if (steps <= 0) return 0
   const target = positionOfDryMass(dryMassRaw) + steps
-  if (target >= POSITIONS.length) return null
-  return Math.ceil(POSITIONS[target].mass - 1e-9) - stripDryMass(dryMassRaw)
+  const top = POSITIONS.length - 1
+  const wet = target <= top ? Math.ceil(POSITIONS[target].mass - 1e-9) : MAX_WET_MASS + target - top
+  return wet - stripDryMass(dryMassRaw)
+}
+
+/** Points for net thrust. @param {number} net */
+export const thrustPoints = (net) => band(SCORING.thrust, net).points
+
+/** Points for the fuel tanks three burns need. @param {number} tanks */
+export function fuelPoints(tanks) {
+  const bands = SCORING.fuelTanks
+  const last = bands[bands.length - 1]
+  return tanks <= last.max ? band(bands, tanks).points : last.points - (tanks - last.max) * SCORING.fuelTankPenalty
+}
+
+/** @param {number} n */
+const signed = (n) => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '+0'
+
+/** "net 3: base 4, Rubbia Thin Film Fission Hohlraum +0, Transport −1". @param {import('../stack/rules.js').TriangleResult} tri */
+const thrustDetail = (tri) => `net ${tri.net}: ` + tri.lines.map((l, i) =>
+  i === 0 ? `base ${l.value}` : `${l.label.replace(/ weight class \(dry mass .*\)$/, '')} ${signed(l.value)}`).join(', ')
+
+/** "A", "A and B", "A, B and C". @param {string[]} names */
+export const listNames = (names) => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}` : names[0] ?? ''
+
+/** Robonaut platforms, most preferred first, to choose between robonauts with the same ISRU. */
+const PLATFORM_ORDER = ['buggy', 'raygun', 'missile']
+
+/**
+ * Robonauts with how they prospect and their ISRU after the stack's smelters, best first: lowest
+ * ISRU, then by platform, buggy before raygun before missile.
+ * @param {StackCard[]} robonauts @param {StackCard[]} stack @param {Settings} settings
+ */
+function rankRobonauts(robonauts, stack, settings) {
+  const ranked = robonauts.map(sc => {
+    const prospects = prospecting(sc.uid, stack, settings) ?? []
+    const platforms = prospects.map(p => p.platform)
+    return {sc, platforms, isru: Math.min(...prospects.map(p => p.isru)), platformRank: Math.min(...platforms.map(p => PLATFORM_ORDER.indexOf(p)))}
+  })
+  return ranked.sort((a, b) => a.isru - b.isru || a.platformRank - b.platformRank)
 }
 
 /** @template {{max: number, points: number}} T @param {T[]} table @param {number} value @returns {T} */
 const band = (table, value) => /** @type {T} */ (table.find(b => value <= b.max) ?? table[table.length - 1])
 
 /**
- * Whether the thruster still works after industrializing: the robonaut, the refinery and the
- * generators and reactors in their support chains are decommissioned; radiators stay (J2d lets the
- * robonaut and refinery ignore Therms). When the robonaut or refinery could be supported more than
- * one way, chains that keep clear of the thruster's own chain are tried first.
+ * Whether the thruster still works after industrializing (I7), with a sentence saying why: the
+ * robonaut, the refinery and the generators and reactors in their support chains are
+ * decommissioned; radiators stay (I7g lets the robonaut and refinery ignore Therms). When the
+ * robonaut or refinery could be supported more than one way, chains that keep clear of the
+ * thruster's own chain are tried first. When the thruster fails every way, the sentence describes
+ * the first way tried, for example "Without Tungsten Resistojet, Foamglass Sintering and
+ * Radioisotope Stirling, Magnetocaloric Refrigerator stops working too, and Monoatomic Plug Nozzle
+ * works only while afterburning".
  * @param {StackCard[]} stack @param {string} thrusterUid @param {string} robonautUid @param {string} refineryUid
  * @param {Settings} settings
+ * @returns {{flies: boolean, detail: string}}
  */
 export function fliesAfterIndustrializing(stack, thrusterUid, robonautUid, refineryUid, settings = DEFAULT_SETTINGS) {
-  if (thrusterUid === robonautUid || thrusterUid === refineryUid) return false
   const byUid = new Map(stack.map(sc => [sc.uid, sc]))
+  const name = (/** @type {string} */ uid) => byUid.get(uid)?.card.name ?? uid
+  const names = (/** @type {string[]} */ uids) => listNames(uids.map(name))
+  const thruster = name(thrusterUid)
+  if (thrusterUid === robonautUid || thrusterUid === refineryUid) {
+    return {flies: false, detail: `${thruster} is also the ${thrusterUid === robonautUid ? 'robonaut' : 'refinery'}, so it stays behind`}
+  }
   const thrusterChain = new Set(bestChain(thrusterUid, stack, settings)?.chain?.members ?? [])
 
-  /** Non-radiator supports of each way to support `uid`, without cards that cannot support industry. @param {string} uid */
+  /**
+   * The non-radiator supports of each way to support `uid` for industry, fewest shared with the
+   * thruster first, and the cards that kept other ways out because they cannot support industry.
+   * @param {string} uid
+   */
   const supportSets = (uid) => {
     /** @type {Map<string, string[]>} */
     const sets = new Map()
+    const banned = new Set()
     forEachChain(uid, stack, ch => {
       const cards = ch.members.map(m => /** @type {StackCard} */ (byUid.get(m)))
-      if (cards.some(sc => sc.card.effects.noIndustrialize)) return
+      const bad = cards.filter(sc => sc.card.effects.noIndustrialize)
+      for (const sc of bad) banned.add(sc.uid)
+      if (bad.length) return
       const removed = cards.filter(sc => sc.uid !== uid && !sc.card.radiator).map(sc => sc.uid).sort()
       sets.set(removed.join(' '), removed)
     }, 2000)
     const overlap = (/** @type {string[]} */ s) => s.filter(u => thrusterChain.has(u)).length
-    return [...sets.values()].sort((a, b) => overlap(a) - overlap(b))
+    return {sets: [...sets.values()].sort((a, b) => overlap(a) - overlap(b)), banned: [...banned]}
+  }
+  const rob = supportSets(robonautUid)
+  const ref = supportSets(refineryUid)
+  for (const [uid, {sets, banned}] of /** @type {const} */ ([[robonautUid, rob], [refineryUid, ref]])) {
+    if (!sets.length) return {flies: false, detail: `${name(uid)} cannot industrialize: ${names(banned)} cannot support industry`}
   }
 
-  for (const rob of supportSets(robonautUid)) {
-    for (const ref of supportSets(refineryUid)) {
-      const gone = new Set([robonautUid, refineryUid, ...rob, ...ref])
-      if (gone.has(thrusterUid)) continue
-      const rest = stack.filter(sc => !gone.has(sc.uid))
+  const before = stackStatus(stack, settings)
+  let firstMiss = ''
+  for (const robSupports of rob.sets) {
+    for (const refSupports of ref.sets) {
+      const gone = [...new Set([robonautUid, refineryUid, ...robSupports, ...refSupports])]
+      const rest = stack.filter(sc => !gone.includes(sc.uid))
       const r = bestChain(thrusterUid, rest, settings)
-      if (r?.ok && r.triangle && r.triangle.net >= 1 && dryMass(rest, 0).canMove) return true
+      if (r?.ok && r.triangle && r.triangle.net >= 1) return {flies: true, detail: `${thruster} still works without ${names(gone)}`}
+      if (firstMiss) continue
+      const after = stackStatus(rest, settings)
+      const stopped = rest.filter(sc => sc.uid !== thrusterUid && before.get(sc.uid)?.status === 'ok' && after.get(sc.uid)?.status === 'no').map(sc => sc.uid)
+      const reason = r?.problems[0]
+      const problem = reason?.startsWith(`${thruster} `) ? `it ${reason.slice(thruster.length + 1)}` : reason
+      const outcome = !r ? `${thruster} leaves with the factory`
+        : r.needsAfterburn ? `${thruster} works only while afterburning`
+        : r.ok ? `${thruster} can only coast (net thrust ${r.triangle?.net ?? 0})`
+        : `${thruster} stops working${problem ? `: ${problem}` : ''}`
+      firstMiss = `Without ${names(gone)}, ${stopped.length ? `${names(stopped)} ${stopped.length === 1 ? 'stops' : 'stop'} working too, and ` : ''}${outcome}`
     }
   }
-  return false
+  return {flies: false, detail: firstMiss}
 }
 
 /**
@@ -144,11 +237,19 @@ export function scoreRocket(stack, {turnsUnused = 0} = {}) {
     !robonauts.length && 'robonaut',
     !refineries.length && 'refinery',
   ].filter(Boolean))
-  if (missing.length) return none(`Needs an operational ${missing.length > 1 ? `${missing.slice(0, -1).join(', ')} and ${missing[missing.length - 1]}` : missing[0]}`)
+  if (missing.length) return none(`Needs an operational ${listNames(missing)}`)
 
-  const minRadHard = Math.min(...stack.map(cardRadHard))
+  // A belt roll (H10) is 1d6 minus net thrust, against every card's rad-hardness, except cards
+  // immune to belt rolls. A valid rocket always has exposed cards: its robonaut and refinery.
+  const exposed = stack.filter(sc => !sc.card.effects.beltImmune)
+  const minRadHard = Math.min(...exposed.map(cardRadHard))
+  const leastHard = exposed.filter(sc => cardRadHard(sc) === minRadHard).map(sc => sc.card.name)
+  const immune = stack.filter(sc => sc.card.effects.beltImmune).map(sc => sc.card.name)
+  const immuneNote = immune.length ? `; ${listNames(immune)} ${immune.length === 1 ? 'is' : 'are'} immune to belt rolls` : ''
   const neptune = stackStatus(stack, {...settings, zone: 'neptune'})
   const parachute = stack.find(sc => sc.card.effects.aerobrakeSafe && ok(sc))
+  // The sails are the cards that burn up in an aerobrake (H6b).
+  const sail = stack.find(sc => sc.card.effects.aerobrakeBurnup)
   const massBand = band(SCORING.dryMass, dm.raw)
 
   /** @type {RocketScore|null} */
@@ -156,30 +257,42 @@ export function scoreRocket(stack, {turnsUnused = 0} = {}) {
   for (const t of thrusters) {
     const tri = /** @type {NonNullable<typeof t.result.triangle>} */ (t.result.triangle)
     const tanks = tanksForBurns(dm.raw, tri.fuelValue)
-    for (const rob of robonauts) {
-      const isru = Math.min(...(prospecting(rob.uid, stack, settings) ?? []).map(p => p.isru))
+    // Ranked, so that among rockets with the same total the better robonaut is kept.
+    for (const {sc: rob, isru, platforms} of rankRobonauts(robonauts, stack, settings)) {
       for (const ref of refineries) {
         /** @type {ScoreLine[]} */
         const lines = [
           {label: 'Dry mass', points: massBand.points, detail: `${dm.raw} (${massBand.label})`},
-          {label: `Fuel for ${BURNS} burns`, points: tanks === null ? 0 : band(SCORING.fuelTanks, tanks).points,
-            detail: tanks === null ? 'more than the tanks can hold' : `${tanks} tank${tanks === 1 ? '' : 's'}`},
+          {label: `Fuel for ${BURNS} burns`, points: fuelPoints(tanks),
+            detail: `${tanks} tank${tanks === 1 ? '' : 's'}${stripDryMass(dm.raw) + tanks > MAX_WET_MASS ? `, more than the ${MAX_WET_MASS} the strip holds` : ''}`},
+          {label: 'Thrust', points: thrustPoints(tri.net), detail: thrustDetail(tri)},
+          {label: 'Prospecting', points: SCORING.prospectingBase - isru, detail: `${rob.card.name}, ISRU ${isru}`},
         ]
-        const add = (/** @type {boolean} */ when, /** @type {string} */ label, /** @type {number} */ points, /** @type {string} */ detail) => {
-          if (when) lines.push({label, points, detail})
+        /** A bonus, listed whether earned or missed, so players can see what they are missing and why. */
+        const bonus = (/** @type {boolean} */ earned, /** @type {string} */ label, /** @type {number} */ points,
+          /** @type {string} */ earnedDetail, /** @type {string} */ missedDetail) => {
+          lines.push(earned ? {label, points, detail: earnedDetail} : {label, points: 0, possible: points, detail: missedDetail, missed: true})
         }
         const net = tri.net
-        add(minRadHard >= 6 - net, 'Rad-hard', SCORING.radHard, `lowest ${minRadHard} ≥ 6 − thrust ${net}`)
-        add(net > 8, 'Thrust above 8', SCORING.thrustAbove8, `net ${net}`)
-        add(net > 5 && net <= 8, 'Thrust above 5', SCORING.thrustAbove5, `net ${net}`)
-        add(fliesAfterIndustrializing(stack, t.sc.uid, rob.uid, ref.uid, settings), 'Flies after industrializing', SCORING.industrialize,
-          `${t.sc.card.name} still works without ${rob.card.name}, ${ref.card.name} and their supports`)
-        add(!!parachute, 'Parachute', SCORING.parachute, parachute?.card.name ?? '')
-        add(rob.card.spectral === ref.card.spectral, 'Same spectral type', SCORING.spectral, `${rob.card.name} and ${ref.card.name} are both ${rob.card.spectral}`)
-        add(neptune.get(t.sc.uid)?.status === 'ok', 'Outer-planet ready', SCORING.outerPlanets, `${t.sc.card.name} works in the Neptune zone`)
-        add(isru <= SCORING.goodProspectorMax, 'Good prospector', SCORING.goodProspector, `ISRU ${isru}`)
-        add(isru >= SCORING.poorProspectorMin, 'Poor prospector', SCORING.poorProspector, `ISRU ${isru}`)
-        add(turnsUnused > 0, 'Early launch', turnsUnused * SCORING.earlyLaunchPerTurn, `${turnsUnused} turn${turnsUnused === 1 ? '' : 's'} unused`)
+        const thruster = t.sc.card.name
+        bonus(minRadHard >= 6 - net, 'Rad-hard', SCORING.radHard, `lowest ${minRadHard} ≥ 6 − thrust ${net}${immuneNote}`,
+          `lowest ${minRadHard} (${listNames(leastHard)}) is under 6 − thrust ${net} = ${6 - net}${immuneNote}`)
+        bonus(tri.fuelType === 'dirt', 'Dirt fuel', SCORING.dirtFuel, `${thruster} burns dirt`, `${thruster} burns water`)
+        const industrialized = fliesAfterIndustrializing(stack, t.sc.uid, rob.uid, ref.uid, settings)
+        bonus(industrialized.flies, 'Flies after industrializing', SCORING.industrialize, industrialized.detail, industrialized.detail)
+        bonus(!!parachute, 'Parachute', SCORING.parachute, parachute?.card.name ?? '', 'the stack does not have an operational aerobrake-safe card')
+        bonus(!!sail, 'Solar sail', SCORING.sail, sail?.card.name ?? '', 'the stack does not have a solar sail')
+        bonus(rob.card.spectral === ref.card.spectral, 'Same spectral type', SCORING.spectral,
+          `${rob.card.name} and ${ref.card.name} are both ${rob.card.spectral}`,
+          `${rob.card.name} is ${rob.card.spectral}; ${ref.card.name} is ${ref.card.spectral}`)
+        bonus(platforms.some(p => p !== 'missile'), 'Raygun or buggy', SCORING.raygunOrBuggy,
+          `${rob.card.name} is a ${listNames(platforms.filter(p => p !== 'missile'))}`, `${rob.card.name} is a missile`)
+        const outer = neptune.get(t.sc.uid)
+        bonus(outer?.status === 'ok', 'Outer-planet ready', SCORING.outerPlanets, `${thruster} works in the Neptune zone`,
+          `${thruster} does not work in the Neptune zone${outer?.reason ? `: ${outer.reason}` : ''}`)
+        if (turnsUnused > 0) {
+          lines.push({label: 'Early launch', points: turnsUnused * SCORING.earlyLaunchPerTurn, detail: `${turnsUnused} turn${turnsUnused === 1 ? '' : 's'} unused`})
+        }
         const total = lines.reduce((sum, l) => sum + l.points, 0)
         if (!best || total > best.total) {
           best = {valid: true, reason: null, total, lines, thruster: t.sc.uid, robonaut: rob.uid, refinery: ref.uid}
@@ -188,4 +301,50 @@ export function scoreRocket(stack, {turnsUnused = 0} = {}) {
     }
   }
   return /** @type {RocketScore} */ (best)
+}
+
+/**
+ * The dry mass, thruster and robonaut to show for a stack. When the rocket scores, the thruster and
+ * robonaut are the ones its score uses. Otherwise they are the best in the stack so far,
+ * operational ones first: the thruster with the most net thrust, and the robonaut with the lowest
+ * ISRU, then buggy before raygun before missile. A thruster that does not have a support chain yet
+ * shows its card's own triangle with the stack's weight class.
+ * @param {StackCard[]} stack @param {RocketScore} score
+ * @returns {{dryMass: DryMassPart, thruster: ThrusterPart|null, robonaut: RobonautPart|null}}
+ */
+export function rocketParts(stack, score) {
+  const settings = DEFAULT_SETTINGS
+  const status = stackStatus(stack, settings)
+  const dm = dryMass(stack, settings.cargoFTs)
+  const weightClass = dm.weightClass.modifier
+  /** Sorts by each key in turn, larger first. @template T @param {T[]} items @param {(t: T) => number[]} key */
+  const best = (items, key) => [...items].sort((a, b) => {
+    const ka = key(a), kb = key(b)
+    const i = ka.findIndex((v, j) => v !== kb[j])
+    return i < 0 ? 0 : kb[i] - ka[i]
+  })[0] ?? null
+
+  const thrusters = stack.filter(sc => sc.card.thrust).map(sc => {
+    const r = /** @type {NonNullable<ReturnType<typeof bestChain>>} */ (bestChain(sc.uid, stack, settings))
+    const t = /** @type {NonNullable<typeof sc.card.thrust>} */ (sc.card.thrust)
+    /** @type {TriangleFace} */
+    const triangle = r.triangle ?? {
+      net: t.base + weightClass, fuel: t.fuel, fuelType: t.fuelType, afterburn: t.afterburn, afterburnUsed: false, solar: sc.card.solar, push: t.push,
+    }
+    return {sc, r, part: {uid: sc.uid, name: sc.card.name, triangle, operational: r.ok}}
+  })
+  const thruster = best(thrusters, ({sc, r}) => [
+    sc.uid === score.thruster ? 1 : 0, r.ok && (r.triangle?.net ?? 0) >= 1 ? 1 : 0, r.ok ? 1 : 0, r.needsAfterburn ? 1 : 0,
+    r.triangle ? 1 : 0, r.triangle?.net ?? 0, -(r.triangle?.fuelValue ?? 0),
+  ])
+
+  const robonauts = rankRobonauts(stack.filter(sc => sc.card.deck === 'robonaut' && sc.card.isru), stack, settings)
+  const robonautOk = (/** @type {{sc: StackCard}} */ r) => status.get(r.sc.uid)?.status === 'ok'
+  const robonaut = robonauts.find(r => r.sc.uid === score.robonaut) ?? robonauts.find(robonautOk) ?? robonauts[0]
+
+  return {
+    dryMass: {mass: dm.raw, weightClass: dm.weightClass.label, canMove: dm.canMove},
+    thruster: thruster?.part ?? null,
+    robonaut: robonaut ? {uid: robonaut.sc.uid, name: robonaut.sc.card.name, platforms: robonaut.platforms, isru: robonaut.isru, operational: robonautOk(robonaut)} : null,
+  }
 }

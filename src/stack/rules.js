@@ -17,7 +17,7 @@ import {weightClassAt, stripDryMass, MAX_DRY_MASS, wetSteps} from './fuelStrip.j
  *   decommissionBelowRadHard?: number, pushedThrust?: number, pushedIsru?: number, heavyOneUse?: boolean,
  *   isruModifier?: number, aerostatIsruModifier?: number,
  *   sizeRollModifier?: {value: number, spectral?: string, platform?: string},
- *   reroll?: boolean, aerobrakeBurnup?: boolean, aerobrakeSafe?: boolean
+ *   reroll?: boolean, aerobrakeBurnup?: boolean, aerobrakeSafe?: boolean, beltImmune?: boolean
  * }} Effects
  */
 /**
@@ -49,6 +49,7 @@ import {weightClassAt, stripDryMass, MAX_DRY_MASS, wetSteps} from './fuelStrip.j
  *   coastOnly: boolean, maxLandingSize: number|null, airEaterTanks: number|null
  * }} TriangleResult
  */
+/** The parts of a triangle that a drawing of it shows. @typedef {Pick<TriangleResult, 'net'|'fuel'|'fuelType'|'afterburn'|'afterburnUsed'|'solar'|'push'>} TriangleFace */
 /**
  * @typedef {{
  *   rootUid: string, ok: boolean, needsAfterburn: boolean, problems: string[], notes: string[],

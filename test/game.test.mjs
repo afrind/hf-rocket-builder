@@ -4,9 +4,9 @@ import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  DECKS, newGame, take, boost, discard, launch, mustBoost, cardsLeft, supportDecks, cardById, turnsUnused, topCard, previewTake,
+  DECKS, EVENT_ROUNDS, newGame, take, boost, boostMass, discard, decommission, launch, inspire, endTurn, turnsToSpare, budgetCut, owesBudgetCut, mustBoost, cardsLeft, supportDecks, cardById, turnsUnused, topCard, previewTake,
 } from '../src/game/game.js'
-import {scoreRocket, tanksForBurns, fliesAfterIndustrializing, SCORING} from '../src/game/scoring.js'
+import {scoreRocket, rocketParts, tanksForBurns, fuelPoints, thrustPoints, fliesAfterIndustrializing, SCORING} from '../src/game/scoring.js'
 import cardData from '../src/stack/cards.json' with {type: 'json'}
 
 /** @typedef {import('../src/stack/rules.js').StackCard} StackCard */
@@ -56,14 +56,50 @@ describe('decks', () => {
   })
 })
 
+/**
+ * One whole turn for the active player: boost the first card in hand when forced to, otherwise take
+ * from `deck`; then end the turn.
+ * @param {GameState} g @param {Deck} [deck]
+ */
+const playTurn = (g, deck = 'refinery') => endTurn(mustBoost(g.players[g.current]) ? boost(g, [{index: 0}]) : take(g, deck))
+
 describe('turns', () => {
-  test('taking a card also draws one card from each support deck it lists, then passes the turn', () => {
+  test('taking a card also draws one card from each support deck it lists', () => {
     const g = stackDeck(newGame(['Ann', 'Bo'], 1), 'Dumbo', 'Pebble Bed Fission')
     const next = take(g, 'thruster')
     assert.deepEqual(next.players[0].hand, [id('Dumbo'), id('Pebble Bed Fission')])
-    assert.equal(next.players[0].turnsTaken, 1)
-    assert.equal(next.current, 1)
     assert.equal(g.players[0].hand.length, 0, 'the old state is unchanged')
+  })
+
+  test('after acting, the turn stays open until the player ends it', () => {
+    const g = newGame(['Ann', 'Bo'], 1)
+    assert.throws(() => endTurn(g), /must take, boost or seek inspiration first/)
+    const acted = take(g, 'thruster')
+    assert.equal(acted.current, 0)
+    assert.equal(acted.players[0].turnsTaken, 0)
+    assert.throws(() => take(acted, 'robonaut'), /already acted/)
+    assert.throws(() => inspire(acted), /already acted/)
+    assert.throws(() => boost(acted, [{index: 0}]), /already acted/)
+    assert.doesNotThrow(() => discard(acted, 0, {hand: 0}), 'discarding is still allowed')
+    const passed = endTurn(acted)
+    assert.equal(passed.players[0].turnsTaken, 1)
+    assert.equal(passed.current, 1)
+    assert.equal(passed.acted, false)
+  })
+
+  test('a player can launch after boosting; the boost counts as a turn used', () => {
+    let g = newGame(['Ann', 'Bo'], 1)
+    g.players[0].hand = [id('Dumbo')]
+    assert.equal(turnsToSpare(g), 12)
+    g = boost(g, [{index: 0}])
+    assert.equal(turnsToSpare(g), 11)
+    g = launch(g)
+    assert.equal(g.players[0].turnsTaken, 1)
+    assert.equal(turnsUnused(g.players[0]), 11)
+    assert.deepEqual(g.players[0].stack.map(en => en.id), [id('Dumbo')])
+    assert.equal(g.current, 1)
+    assert.equal(g.acted, false, 'Bo starts a fresh turn')
+    assert.match(g.log[g.log.length - 1], /Ann launched with 11 turns to spare/)
   })
 
   test('a card that needs no supports is drawn alone', () => {
@@ -88,23 +124,62 @@ describe('turns', () => {
     assert.deepEqual(next.players[0].stack.map(en => en.heavy), [true, false])
   })
 
-  test('discarding does not use a turn; it goes to the discard pile', () => {
-    let g = newGame(['Ann'], 1)
-    g.players[0].hand = [id('Dumbo')]
-    g = discard(g, 0, {hand: 0})
-    assert.deepEqual(g.discards.thruster, [id('Dumbo')])
-    assert.equal(g.players[0].turnsTaken, 0)
-    assert.equal(g.current, 0)
+  test('one boost lifts at most 4 mass, counting a radiator on the side picked', () => {
+    const g = newGame(['Ann'], 1)
+    g.players[0].hand = [id('CVD Molding'), id('Nuclear Drill'), id('Bubble Membrane'), id('Hall Effect')]
+    assert.equal(boost(g, [{index: 0}, {index: 1}, {index: 2}]).players[0].stack.length, 3, '3 + 1 + 0 is 4')
+    assert.equal(boostMass(g.players[0].hand, [{index: 0}, {index: 1}, {index: 2, heavy: true}]), 5)
+    assert.throws(() => boost(g, [{index: 0}, {index: 1}, {index: 2, heavy: true}]), /at most 4 mass; those cards weigh 5/)
+    assert.throws(() => boost(g, [{index: 0}, {index: 3}]), /weigh 5/)
   })
 
-  test('a deck that runs out reshuffles its discards at once, so it shows a top card again', () => {
+  test('a card heavier than 4 can go up, but only on its own', () => {
+    const g = newGame(['Ann'], 1)
+    g.players[0].hand = [id('Project Orion'), id('Dumbo')]
+    assert.throws(() => boost(g, [{index: 0}, {index: 1}]), /weigh 6/)
+    assert.deepEqual(boost(g, [{index: 0}]).players[0].stack.map(en => en.id), [id('Project Orion')])
+  })
+
+  test('discarding does not use a turn; the card goes to the bottom of its deck', () => {
+    let g = newGame(['Ann'], 1)
+    const before = [...g.decks.thruster]
+    g.players[0].hand = [id('Dumbo')]
+    g = discard(g, 0, {hand: 0})
+    assert.deepEqual(g.decks.thruster, [...before, id('Dumbo')])
+    assert.equal(g.players[0].turnsTaken, 0)
+    assert.equal(g.current, 0)
+    assert.match(g.log[g.log.length - 1], /Ann discarded Dumbo to the bottom of the thrusters deck/)
+  })
+
+  test('decommissioning a stack card returns it to hand without using a turn, ready to boost on its other side', () => {
+    let g = newGame(['Ann'], 1)
+    g.players[0].hand = [id('Bubble Membrane')]
+    g = endTurn(boost(g, [{index: 0, heavy: false}]))
+    const uid = g.players[0].stack[0].uid
+    const turns = g.players[0].turnsTaken
+    g = decommission(g, 0, uid)
+    assert.deepEqual(g.players[0].stack, [])
+    assert.deepEqual(g.players[0].hand, [id('Bubble Membrane')])
+    assert.equal(g.players[0].turnsTaken, turns)
+    assert.equal(Object.values(g.decks).flat().length, Object.values(newGame(['Ann'], 1).decks).flat().length, 'nothing goes back to a deck')
+    g = boost(g, [{index: 0, heavy: true}])
+    assert.equal(g.players[0].stack[0].heavy, true)
+  })
+
+  test('decommissioning a card that is not in the stack is refused', () => {
+    assert.throws(() => decommission(newGame(['Ann'], 1), 0, 'nope'), /not in the stack/)
+  })
+
+  test('a deck that runs out stays empty until a card is discarded back into it', () => {
     let g = newGame(['Ann'], 1)
     g.decks.thruster = [id('Dumbo')]
-    g.discards.thruster = [id('Hall Effect')]
     g = take(g, 'thruster')
-    assert.equal(topCard(g, 'thruster'), id('Hall Effect'))
-    assert.equal(g.discards.thruster.length, 0)
-    assert.equal(cardsLeft(g, 'thruster'), 1)
+    assert.equal(topCard(g, 'thruster'), null)
+    assert.equal(cardsLeft(g, 'thruster'), 0)
+    g = endTurn(g)
+    assert.throws(() => take(g, 'thruster'), /thrusters deck is empty/)
+    g = discard(g, 0, {hand: 0})
+    assert.equal(topCard(g, 'thruster'), id('Dumbo'))
   })
 
   test('every deck shows its top card, and the preview lists what taking it gives', () => {
@@ -113,6 +188,160 @@ describe('turns', () => {
     assert.deepEqual(previewTake(g, 'thruster'), [id('Dumbo'), id('Pebble Bed Fission')])
     assert.deepEqual(previewTake(g, 'reactor'), [id('Pebble Bed Fission'), id('Bubble Membrane')])
     assert.deepEqual(take(g, 'thruster').players[0].hand, previewTake(g, 'thruster'))
+  })
+
+  test('inspiration moves every deck\'s top card to the bottom and uses the turn', () => {
+    const g = newGame(['Ann', 'Bo'], 1)
+    const next = endTurn(inspire(g))
+    for (const d of DECKS) assert.deepEqual(next.decks[d], [...g.decks[d].slice(1), g.decks[d][0]])
+    assert.equal(next.players[0].turnsTaken, 1)
+    assert.equal(next.current, 1)
+    const full = newGame(['Ann'], 1)
+    full.players[0].hand = [id('Dumbo'), id('Cermet NERVA Fission'), id('CVD Molding'), id('Nuclear Drill')]
+    assert.throws(() => inspire(full), /must boost/)
+  })
+
+  test('inspiration strikes on its own only after odd rounds, about 1 time in 3', () => {
+    let struck = 0
+    for (let seed = 1; seed <= 300; seed++) {
+      let g = newGame(['Ann'], seed)
+      for (let turn = 0; turn < 12; turn++) g = playTurn(g)
+      assert.deepEqual(g.events.map(ev => ev.round), EVENT_ROUNDS, 'every roll is recorded, once')
+      assert.ok(g.events.every(ev => ev.kind === 'inspiration' || ev.kind === 'none'), `seed ${seed}: ${JSON.stringify(g.events)}`)
+      struck += g.events.filter(ev => ev.kind === 'inspiration').length
+    }
+    const rate = struck / (300 * EVENT_ROUNDS.length)
+    assert.ok(rate > 0.27 && rate < 0.4, `struck ${rate.toFixed(3)} of the time`)
+  })
+
+  test('when inspiration strikes, every deck\'s top card goes to the bottom; otherwise the decks stay put', () => {
+    const outcomes = new Set()
+    for (let seed = 1; outcomes.size < 2; seed++) {
+      const g = stackDeck(newGame(['Ann'], seed), 'CVD Molding')
+      const next = endTurn(take(g, 'refinery'))
+      const struck = next.events.some(ev => ev.kind === 'inspiration' && ev.round === 1)
+      outcomes.add(struck)
+      const cycle = (/** @type {string[]} */ d) => struck ? [...d.slice(1), d[0]] : d
+      for (const d of DECKS) assert.deepEqual(next.decks[d], cycle(d === 'refinery' ? g.decks[d].slice(1) : g.decks[d]), `seed ${seed} ${d}`)
+      assert.equal(next.log.some(l => /inspiration struck/.test(l)), struck)
+      if (!struck) assert.deepEqual(next.events, [{round: 1, kind: 'none', text: 'After round 1, no event'}], 'an empty roll is recorded too')
+    }
+  })
+
+  test('the roll waits until every player still building has finished the round', () => {
+    let g = newGame(['Ann', 'Bo', 'Cy'], 5)
+    g = playTurn(g)
+    g = playTurn(g)
+    assert.equal(g.roundsDone, 0)
+    g = playTurn(g)
+    assert.equal(g.roundsDone, 1)
+    const h = launch(playTurn(newGame(['Ann', 'Bo'], 5)))
+    assert.equal(h.roundsDone, 1, 'Bo launched, so Ann alone finishes round 1')
+  })
+
+  test('with random events, budget cuts come only after rounds 3 and 5, and pad explosions about 1 time in 6', () => {
+    /** @type {Record<string, number>} */
+    const count = {inspiration: 0, budgetCuts: 0, padExplosion: 0, none: 0}
+    const games = 600
+    for (let seed = 1; seed <= games; seed++) {
+      let g = newGame(['Ann'], seed, {randomEvents: true})
+      for (let turn = 0; turn < 12; turn++) {
+        if (owesBudgetCut(g.players[0])) g = budgetCut(g, 0)
+        g = playTurn(g)
+      }
+      for (const ev of g.events) count[ev.kind]++
+      assert.ok(g.events.filter(ev => ev.kind === 'budgetCuts').every(ev => ev.round === 3 || ev.round === 5))
+      assert.deepEqual(g.events.map(ev => ev.round), EVENT_ROUNDS, 'one event per roll, nothing rolled as none')
+    }
+    const rolls = games * EVENT_ROUNDS.length
+    assert.ok(Math.abs(count.inspiration / rolls - 1 / 3) < 0.04, `inspiration ${count.inspiration / rolls}`)
+    assert.ok(Math.abs(count.budgetCuts / (games * 2) - 1 / 3) < 0.05, `budget cuts ${count.budgetCuts / (games * 2)}`)
+    assert.ok(Math.abs(count.padExplosion / rolls - 1 / 6) < 0.03, `pad explosion ${count.padExplosion / rolls}`)
+  })
+
+  test('without the option there are no budget cuts or pad explosions', () => {
+    for (let seed = 1; seed <= 100; seed++) {
+      let g = newGame(['Ann'], seed)
+      for (let turn = 0; turn < 12; turn++) g = playTurn(g)
+      assert.ok(g.events.every(ev => ev.kind === 'inspiration' || ev.kind === 'none'))
+    }
+  })
+
+  /** The first seed whose round-1 event is `kind`, for a game set up by `setup`. @param {string} kind @param {(seed: number) => GameState} setup @param {(g: GameState) => GameState} finishRound */
+  function firstSeedWith(kind, setup, finishRound) {
+    for (let seed = 1; seed < 500; seed++) {
+      const before = setup(seed)
+      const after = finishRound(before)
+      if (after.events.some(ev => ev.kind === kind && ev.round === 1)) return {before, after}
+    }
+    throw new Error(`no seed gives ${kind}`)
+  }
+
+  test('a pad explosion sends each building player\'s heaviest card back to hand, the last boosted if tied; launched players are safe', () => {
+    const entry = (/** @type {string} */ name, /** @type {number} */ i) => ({uid: `x${i}`, id: id(name), heavy: false})
+    const {before, after} = firstSeedWith('padExplosion', seed => {
+      const g = newGame(['Ann', 'Bo', 'Cy'], seed, {randomEvents: true})
+      g.players[0].stack = ['Dumbo', 'Project Orion', 'CVD Molding'].map(entry)
+      g.players[1].stack = ['CVD Molding', 'Radioisotope Stirling', 'Dumbo'].map(entry)
+      g.players[2].stack = ['Project Orion'].map(entry)
+      g.players[2].launched = true
+      return g
+    }, g => playTurn(playTurn(g)))
+    assert.deepEqual(after.players[0].stack.map(en => cardById(en.id).name), ['Dumbo', 'CVD Molding'])
+    assert.deepEqual(after.players[1].stack.map(en => cardById(en.id).name), ['CVD Molding', 'Dumbo'], 'mass 3 tie: the later card goes')
+    assert.deepEqual(after.players[2].stack, before.players[2].stack, 'Cy launched')
+    assert.ok(after.players[0].hand.includes(id('Project Orion')), 'back in Ann\'s hand')
+    assert.ok(after.players[1].hand.includes(id('Radioisotope Stirling')), 'back in Bo\'s hand')
+    assert.match(after.events[after.events.length - 1].text, /back to hand: Ann's Project Orion; Bo's Radioisotope Stirling/)
+  })
+
+  test('budget cuts make each player with cards in hand return one before acting', () => {
+    let g = newGame(['Ann'], 1, {randomEvents: true})
+    g.players[0].hand = [id('Dumbo'), id('Cermet NERVA Fission')]
+    g.players[0].budgetCut = true
+    assert.ok(owesBudgetCut(g.players[0]))
+    assert.throws(() => take(g, 'refinery'), /budget cuts/)
+    assert.throws(() => boost(g, [{index: 0}]), /budget cuts/)
+    assert.throws(() => inspire(g), /budget cuts/)
+    g = budgetCut(g, 1)
+    assert.deepEqual(g.players[0].hand, [id('Dumbo')])
+    assert.equal(g.decks.reactor[g.decks.reactor.length - 1], id('Cermet NERVA Fission'), 'to the bottom of its deck')
+    assert.equal(g.players[0].turnsTaken, 0, 'returning a card does not use the turn')
+    assert.doesNotThrow(() => take(g, 'refinery'))
+  })
+
+  test('the budget cuts message reads right for one player or several', () => {
+    const cut = (/** @type {string[]} */ names) => {
+      for (let seed = 1; seed < 2000; seed++) {
+        let g = newGame(names, seed, {randomEvents: true})
+        for (let turn = 0; turn < 3 * names.length; turn++) {
+          g = playTurn(g, 'robonaut')
+        }
+        const ev = g.events.find(e => e.kind === 'budgetCuts')
+        if (ev) return ev.text
+      }
+      throw new Error('no budget cuts')
+    }
+    assert.match(cut(['Alan']), /budget cuts: Alan must return a card/)
+    assert.match(cut(['Alan', 'Bo']), /budget cuts: Alan and Bo must each return a card/)
+  })
+
+  test('launching settles budget cuts, so the player is not left owing a card', () => {
+    const g = newGame(['Ann', 'Bo'], 1, {randomEvents: true})
+    g.players[0].hand = [id('Dumbo')]
+    g.players[0].budgetCut = true
+    const after = launch(g)
+    assert.equal(owesBudgetCut(after.players[0]), false)
+    assert.deepEqual(after.players[0].hand, [id('Dumbo')], 'the card stays in hand')
+  })
+
+  test('budget cuts pass over players with empty hands, and discarding the last card settles it', () => {
+    const g = newGame(['Ann'], 1, {randomEvents: true})
+    g.players[0].hand = [id('Dumbo')]
+    g.players[0].budgetCut = true
+    const after = discard(g, 0, {hand: 0})
+    assert.equal(owesBudgetCut(after.players[0]), false)
+    assert.doesNotThrow(() => take(after, 'refinery'))
   })
 
   test('a card that needs a support from its own deck gets the card under it', () => {
@@ -124,7 +353,7 @@ describe('turns', () => {
     let g = newGame(['Ann'], 3)
     for (let i = 0; i < 12; i++) {
       assert.equal(g.over, false)
-      g = mustBoost(g.players[0]) ? boost(g, [{index: 0}]) : take(g, 'refinery')
+      g = playTurn(g)
     }
     assert.equal(g.over, true)
     assert.throws(() => take(g, 'refinery'), /over/)
@@ -132,12 +361,12 @@ describe('turns', () => {
 
   test('launching ends a player\'s game and scores the unused turns; the others play on', () => {
     let g = newGame(['Ann', 'Bo'], 3)
-    g = take(g, 'refinery')
-    g = take(g, 'refinery')
+    g = playTurn(g)
+    g = playTurn(g)
     g = launch(g)
     assert.equal(turnsUnused(g.players[0]), 11)
     assert.equal(g.current, 1)
-    g = take(g, 'refinery')
+    g = playTurn(g)
     assert.equal(g.current, 1, 'Bo keeps playing after Ann launches')
     g = launch(g)
     assert.equal(g.over, true)
@@ -150,7 +379,11 @@ describe('scoring', () => {
     assert.equal(tanksForBurns(3, 0.5), 1, '1½ steps round up to 2, short of mass 4')
     assert.equal(tanksForBurns(13, 5), 15, 'one step per mass above 11')
     assert.equal(tanksForBurns(0, 0), 0, 'sails burn no fuel')
-    assert.equal(tanksForBurns(20, 5), null, 'past the top of the strip')
+    assert.equal(tanksForBurns(20, 5), 15, 'past the top of the strip, a tank a step')
+  })
+
+  test('fuel scores +6 for 0–1 tanks down to 0 for 4–5, then −1 a tank', () => {
+    assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 10, 15].map(fuelPoints), [6, 6, 3, 3, 0, 0, -1, -2, -5, -10])
   })
 
   test('a rocket without a robonaut or refinery scores nothing', () => {
@@ -160,38 +393,151 @@ describe('scoring', () => {
   })
 
   test('a working rocket scores its dry mass, fuel and bonuses', () => {
-    // Dry mass 5 (scout). Plug nozzle 4 + Cermet 3 = net 7; 3 burns of 3 fuel need 4 tanks.
-    // Lowest rad-hard 5 ≥ 6 − 7; no solar, so it works at Neptune. Nuclear Drill (as thruster:
-    // net 8, 6 tanks) scores the same, so the plug nozzle, found first, is kept.
+    // Dry mass 5 (scout). Plug nozzle 4 + Cermet 3 = net 7 (+3); 3 burns of 3 fuel need 4 tanks.
+    // Lowest rad-hard 5 ≥ 6 − 7; no solar, so it works at Neptune. Nuclear Drill as the thruster
+    // (net 8, also +3, but 6 tanks for −1) scores less, so the plug nozzle is kept.
     const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
     assert.equal(s.valid, true)
-    assert.deepEqual(s.lines.map(l => [l.label, l.points]), [
-      ['Dry mass', 3], ['Fuel for 3 burns', 2], ['Rad-hard', 2], ['Thrust above 5', 2], ['Outer-planet ready', 2],
+    assert.deepEqual(s.lines.filter(l => !l.missed).map(l => [l.label, l.points]), [
+      ['Dry mass', 3], ['Fuel for 3 burns', 0], ['Thrust', 3], ['Prospecting', 0], ['Rad-hard', 2], ['Outer-planet ready', 1],
     ])
-    assert.equal(s.total, 11)
+    assert.equal(s.total, 9)
+  })
+
+  test('the rocket view shows the thruster and robonaut the score uses', () => {
+    const stack = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding')
+    const {thruster, robonaut} = rocketParts(stack, scoreRocket(stack))
+    assert.deepEqual([thruster?.name, thruster?.triangle.net, thruster?.triangle.fuel, thruster?.operational], ['Monoatomic Plug Nozzle', 7, '3', true],
+      'the plug nozzle, not the higher-thrust Nuclear Drill the score passed over')
+    assert.deepEqual(robonaut, {uid: 'r2', name: 'Nuclear Drill', platforms: ['missile'], isru: 3, operational: true})
+  })
+
+  test('before the rocket works, the view shows the best parts so far, operational ones first', () => {
+    const bare = rocket('Hall Effect', 'Rock Splitter')
+    const parts = rocketParts(bare, scoreRocket(bare))
+    assert.deepEqual(parts.thruster?.triangle, {net: 4, fuel: '2', fuelType: 'water', afterburn: null, afterburnUsed: false, solar: false, push: true},
+      'unsupported: base 3 plus 1 for its weight class (dry mass 2)')
+    assert.equal(parts.thruster?.operational, false)
+    assert.deepEqual([parts.robonaut?.platforms, parts.robonaut?.isru, parts.robonaut?.operational], [['buggy'], 4, false])
+    const mixed = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'Free Electron Laser')
+    assert.equal(rocketParts(mixed, scoreRocket(mixed)).robonaut?.name, 'Nuclear Drill', 'operational ISRU 3 over unsupported ISRU 1')
+    assert.deepEqual(rocketParts([], scoreRocket([])), {dryMass: {mass: 0, weightClass: 'Wisp', canMove: true}, thruster: null, robonaut: null})
+    assert.deepEqual(rocketParts(bare, scoreRocket(bare)).dryMass, {mass: 2, weightClass: 'Probe', canMove: true})
+  })
+
+  test('dry mass 10 still scores +1; from 11, where a tank buys only one fuel step, it scores 0', () => {
+    const ten = ['Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Radioisotope Stirling', 'Atomic Layer Deposition']
+    assert.deepEqual(scoreRocket(rocket(...ten)).lines[0], {label: 'Dry mass', points: 1, detail: '10 (transport)'})
+    assert.deepEqual(scoreRocket(rocket(...ten, 'Bubble Membrane@heavy')).lines[0], {label: 'Dry mass', points: 0, detail: '11 (transport)'})
+  })
+
+  test('cards immune to belt rolls do not count toward the lowest rad-hard', () => {
+    // Photon Heliogyro is rad-hard 1, but immune to belt rolls (H10); the rest are 5 or more.
+    const s = scoreRocket(rocket('Photon Heliogyro', 'Flywheel Tractor', 'CVD Molding', 'Magnetoshell Plasma Parachute'))
+    assert.equal(s.thruster, 'r0')
+    assert.deepEqual(s.lines.find(l => l.label === 'Rad-hard'),
+      {label: 'Rad-hard', points: SCORING.radHard, detail: 'lowest 5 ≥ 6 − thrust 1; Photon Heliogyro is immune to belt rolls'})
+  })
+
+  test('thrust scores on a ladder: −1 for 1–2, 0 for 3–4, +2 for 5–6, +3 for 7–8, +4 from 9', () => {
+    assert.deepEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 15].map(thrustPoints), [-1, -1, 0, 0, 2, 2, 3, 3, 4, 4])
+  })
+
+  test('a dirt-burning thruster scores +1; a water one lists it as missed', () => {
+    const dirt = scoreRocket(rocket('Mass Driver', 'Flywheel Compulsator', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
+    assert.deepEqual(dirt.lines.find(l => l.label === 'Dirt fuel'), {label: 'Dirt fuel', points: SCORING.dirtFuel, detail: 'Mass Driver burns dirt'})
+    const water = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
+    assert.deepEqual(water.lines.find(l => l.label === 'Dirt fuel'),
+      {label: 'Dirt fuel', points: 0, possible: SCORING.dirtFuel, detail: 'Monoatomic Plug Nozzle burns water', missed: true})
+  })
+
+  test('among robonauts, the lowest ISRU comes first, then buggy, raygun, missile', () => {
+    // Three ISRU 3 robonauts on one generator, none sharing the refinery's spectral type. The raygun
+    // and the buggy give the same total, one more than the missile; the buggy is kept, though it
+    // comes last in the stack.
+    const tie = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Radioisotope Stirling', 'Atomic Layer Deposition',
+      'Tungsten Resistojet', 'Phase-Locked Diode Laser', 'Flywheel Tractor')
+    const s = scoreRocket(tie)
+    assert.equal(s.valid, true)
+    assert.equal(rocketParts(tie, s).robonaut?.name, 'Flywheel Tractor')
+    // Before the rocket works: unsupported robonauts are ranked the same way.
+    const loose = rocket('Nuclear Drill', 'Phase-Locked Diode Laser', 'Flywheel Tractor')
+    assert.equal(rocketParts(loose, scoreRocket(loose)).robonaut?.name, 'Flywheel Tractor', 'buggy before raygun before missile')
+    const lower = rocket('Flywheel Tractor', 'MET Steamer')
+    assert.equal(rocketParts(lower, scoreRocket(lower)).robonaut?.name, 'MET Steamer', 'a missile with ISRU 2 beats a buggy with ISRU 3')
+  })
+
+  test('a raygun or buggy robonaut scores +1; a missile lists it as missed', () => {
+    const line = (/** @type {string} */ robonaut) => scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Radioisotope Stirling',
+      'Atomic Layer Deposition', robonaut)).lines.find(l => l.label === 'Raygun or buggy')
+    assert.deepEqual(line('Flywheel Tractor'), {label: 'Raygun or buggy', points: SCORING.raygunOrBuggy, detail: 'Flywheel Tractor is a buggy'})
+    assert.deepEqual(line('Phase-Locked Diode Laser'), {label: 'Raygun or buggy', points: SCORING.raygunOrBuggy, detail: 'Phase-Locked Diode Laser is a raygun'})
+    assert.deepEqual(line('Tungsten Resistojet'),
+      {label: 'Raygun or buggy', points: 0, possible: SCORING.raygunOrBuggy, detail: 'Tungsten Resistojet is a missile', missed: true})
+  })
+
+  test('missed bonuses are listed with why, and score nothing', () => {
+    // A game played to the end: net thrust 3, and four cards in the stack are rad-hard 2.
+    const s = scoreRocket(rocket('Blackbody-Pumped Laser', 'Monoatomic Plug Nozzle', 'Metallic Hydrogen', 'Ti / K Heat Pipe',
+      'Rubbia Thin Film Fission Hohlraum', 'Atomic Layer Deposition', 'Photon Tether Rectenna', 'Qu Tube@heavy'))
+    const missed = Object.fromEntries(s.lines.filter(l => l.missed).map(l => [l.label, l]))
+    assert.match(missed['Rad-hard'].detail, /lowest 2 \(Metallic Hydrogen, Atomic Layer Deposition, Photon Tether Rectenna and Qu Tube\) is under 6 − thrust 3 = 3/)
+    const thrust = s.lines.find(l => l.label === 'Thrust')
+    assert.match(thrust?.detail ?? '', /^net 3: base 4, .*Transport −1$/)
+    assert.equal(thrust?.points, 0)
+    assert.equal(missed['Rad-hard'].possible, SCORING.radHard)
+    assert.ok(Object.values(missed).every(l => l.points === 0))
+    assert.equal(s.total, s.lines.reduce((sum, l) => sum + l.points, 0))
   })
 
   test('the rocket flies after industrializing only if the robonaut can use a reactor the thruster does not', () => {
     const shared = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding')
-    assert.equal(fliesAfterIndustrializing(shared, 'r0', 'r2', 'r3'), false, 'the only ∿ reactor leaves with the drill')
+    assert.equal(fliesAfterIndustrializing(shared, 'r0', 'r2', 'r3').flies, false, 'the only ∿ reactor leaves with the drill')
     const spare = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Pebble Bed Fission', 'Bubble Membrane')
-    assert.equal(fliesAfterIndustrializing(spare, 'r0', 'r2', 'r3'), true, 'the drill takes one reactor and leaves the other')
-    assert.ok(scoreRocket(spare).lines.some(l => l.label === 'Flies after industrializing' && l.points === SCORING.industrialize))
+    assert.equal(fliesAfterIndustrializing(spare, 'r0', 'r2', 'r3').flies, true, 'the drill takes one reactor and leaves the other')
+    assert.ok(scoreRocket(spare).lines.some(l => l.label === 'Flies after industrializing' && !l.missed && l.points === SCORING.industrialize))
+  })
+
+  test('the industrializing line names the cards that leave and what stops working', () => {
+    // Radioisotope Stirling powers the robonaut and refinery, so it leaves with them; the
+    // refrigerator needs it too, so Pebble Bed Fission loses its Therm.
+    const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Pebble Bed Fission', 'Tungsten Resistojet', 'Radioisotope Stirling',
+      'Foamglass Sintering', 'Magnetocaloric Refrigerator'))
+    const line = s.lines.find(l => l.label === 'Flies after industrializing')
+    assert.equal(line?.missed, true)
+    assert.equal(line?.detail, 'Without Tungsten Resistojet, Foamglass Sintering and Radioisotope Stirling, Magnetocaloric Refrigerator stops working too, '
+      + 'and Monoatomic Plug Nozzle works only while afterburning')
+    assert.equal(s.total, 5)
+    const shared = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
+    assert.match(shared.lines.find(l => l.label === 'Flies after industrializing')?.detail ?? '',
+      /^Without Nuclear Drill, CVD Molding and Cermet NERVA Fission, Monoatomic Plug Nozzle stops working: it needs a ∿ reactor/)
+    const spare = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Pebble Bed Fission', 'Bubble Membrane'))
+    assert.match(spare.lines.find(l => l.label === 'Flies after industrializing')?.detail ?? '', /^Monoatomic Plug Nozzle still works without Nuclear Drill, CVD Molding and /)
   })
 
   test('a thrusting robonaut cannot fly after it is industrialized', () => {
     const s = rocket('Nuclear Drill', 'Cermet NERVA Fission', 'CVD Molding')
-    assert.equal(fliesAfterIndustrializing(s, 'r0', 'r0', 'r2'), false)
+    assert.deepEqual(fliesAfterIndustrializing(s, 'r0', 'r0', 'r2'), {flies: false, detail: 'Nuclear Drill is also the robonaut, so it stays behind'})
   })
 
-  test('same spectral type, a poor prospector, a parachute and an early launch', () => {
+  test('a robonaut whose only support cannot support industry cannot industrialize, and the line says so', () => {
+    // Magnetoshell Plasma Parachute is Rock Splitter's only generator, and it cannot support industry.
+    const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Rock Splitter', 'CVD Molding', 'Magnetoshell Plasma Parachute'))
+    assert.deepEqual(s.lines.find(l => l.label === 'Flies after industrializing'), {label: 'Flies after industrializing', points: 0, possible: SCORING.industrialize,
+      detail: 'Rock Splitter cannot industrialize: Magnetoshell Plasma Parachute cannot support industry', missed: true})
+  })
+
+  test('same spectral type, prospecting, a parachute and an early launch', () => {
     const same = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Tungsten Resistojet', 'CVD Molding', 'Radioisotope Stirling'))
-    assert.ok(same.lines.some(l => l.label === 'Same spectral type'), JSON.stringify(same.lines))
+    assert.ok(same.lines.some(l => l.label === 'Same spectral type' && !l.missed), JSON.stringify(same.lines))
     const poor = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Rock Splitter', 'CVD Molding', 'Radioisotope Stirling'))
-    assert.ok(poor.lines.some(l => l.label === 'Poor prospector' && l.points === -1), JSON.stringify(poor.lines))
+    assert.ok(poor.lines.some(l => l.label === 'Prospecting' && l.points === -1), 'Rock Splitter, ISRU 4: ' + JSON.stringify(poor.lines))
     const chute = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Magnetoshell Plasma Parachute'))
-    assert.ok(chute.lines.some(l => l.label === 'Parachute'), JSON.stringify(chute.lines))
+    assert.ok(chute.lines.some(l => l.label === 'Parachute' && !l.missed), JSON.stringify(chute.lines))
     const early = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'), {turnsUnused: 3})
-    assert.equal(early.total, 14)
+    assert.equal(early.total, 12)
+    const sail = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Photon Kite Sail'))
+    assert.ok(sail.lines.some(l => l.label === 'Solar sail' && !l.missed && l.points === SCORING.sail), JSON.stringify(sail.lines))
+    assert.equal(sail.total, 9 + SCORING.sail, 'the sail weighs nothing, so only the bonus changes')
   })
 })

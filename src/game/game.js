@@ -2,30 +2,54 @@
 // returns a new one, or throws an Error saying why the action is not allowed.
 //
 // Rules: the white side of each patent card is shuffled into its deck, and the top card of every
-// deck is face up. On a turn a player either
-// takes the top card of a chosen deck, plus the top card of each support deck that card lists, or
-// boosts one or more cards from hand into their stack. A player who starts a turn with 4 or more
-// cards in hand must boost. Radiators are boosted light or heavy side up and stay that way. Cards
-// can be discarded from hand or stack at any time. A player may launch instead of taking a turn,
-// which ends their game and scores the turns they did not use. The game ends when every player
-// has launched or taken 12 turns.
+// deck is face up. On a turn a player does one of three things: takes the top card of a chosen
+// deck, plus the top card of each support deck that card lists; boosts cards from hand into their
+// stack, up to 4 mass at once (a heavier card goes up alone); or seeks inspiration, which moves
+// every deck's top card to the bottom of its deck. Then they end their turn. A player who starts a
+// turn with 4 or more cards in hand must boost. After rounds 1, 3, 5, 7, 9 and 11 an event is
+// rolled: a 1 in 3 chance that inspiration strikes on its own and, with the random events option, a
+// 1 in 3 chance of budget cuts (after rounds 3 and 5 only) and a 1 in 6 chance of a pad explosion.
+// Radiators are boosted light or heavy side up and stay that way. At any time a player may discard
+// cards from hand to the bottom of their decks, or decommission cards from their stack back to
+// hand. Decks are not reshuffled. A player may launch on their turn, before or after acting, which
+// ends their game and scores the turns they did not use. The game ends when every player has
+// launched or taken 12 turns.
 
 import cardData from '../stack/cards.json' with {type: 'json'}
-import {TURNS} from './scoring.js'
+import {cardMass} from '../stack/rules.js'
+import {TURNS, listNames} from './scoring.js'
 
 /** @typedef {import('../stack/rules.js').Card} Card */
 /** @typedef {import('../stack/rules.js').Deck} Deck */
 /** @typedef {import('../stack/rules.js').StackCard} StackCard */
 /** A boosted card: which card, and for a radiator whether it is heavy side up. @typedef {{uid: string, id: string, heavy: boolean}} StackEntry */
-/** @typedef {{name: string, hand: string[], stack: StackEntry[], turnsTaken: number, launched: boolean}} Player */
+/**
+ * `budgetCut` is set when budget cuts have hit the player and they have yet to return a card.
+ * @typedef {{name: string, hand: string[], stack: StackEntry[], turnsTaken: number, launched: boolean, budgetCut?: boolean}} Player
+ */
+/** @typedef {'inspiration'|'budgetCuts'|'padExplosion'|'none'} EventKind */
+/** What the event roll after a round brought; `none` when it brought nothing. @typedef {{round: number, kind: EventKind, text: string}} GameEvent */
+/** `randomEvents` adds budget cuts and pad explosions to the event roll. @typedef {{randomEvents: boolean}} GameOptions */
 /**
  * @typedef {{
- *   players: Player[], decks: Record<Deck, string[]>, discards: Record<Deck, string[]>,
- *   current: number, over: boolean, rng: number, nextUid: number, log: string[]
+ *   players: Player[], decks: Record<Deck, string[]>,
+ *   current: number, over: boolean, rng: number, nextUid: number, log: string[],
+ *   options: GameOptions, roundsDone: number, events: GameEvent[], acted: boolean
  * }} GameState
+ * `roundsDone` is the last round every player still building has finished. `acted` is set once the
+ * active player has taken, boosted or sought inspiration, until they end their turn or launch.
  */
 
 export const HAND_LIMIT = 4
+/** The most mass one boost can lift. A single card heavier than this can still go up on its own. */
+export const BOOST_MASS_LIMIT = 4
+/** Rounds after which an event is rolled. */
+export const EVENT_ROUNDS = [1, 3, 5, 7, 9, 11]
+/** The event roll, like a d6: inspiration on 1–2, budget cuts on 3–4 (after BUDGET_CUTS_ROUNDS only), a pad explosion on 5. */
+export const INSPIRATION_CHANCE = 1 / 3
+export const BUDGET_CUTS_CHANCE = 1 / 3
+export const BUDGET_CUTS_ROUNDS = [3, 5]
+export const PAD_EXPLOSION_CHANCE = 1 / 6
 /** @type {Deck[]} */
 export const DECKS = ['thruster', 'robonaut', 'refinery', 'reactor', 'generator', 'radiator']
 /** @type {Record<Deck, string>} */
@@ -66,8 +90,8 @@ function shuffle(cards, rng) {
   return [out, r]
 }
 
-/** @param {string[]} names 1 to 4 players @param {number} [seed] @returns {GameState} */
-export function newGame(names, seed = Date.now()) {
+/** @param {string[]} names 1 to 4 players @param {number} [seed] @param {GameOptions} [options] @returns {GameState} */
+export function newGame(names, seed = Date.now(), options = {randomEvents: false}) {
   if (names.length < 1 || names.length > 4) throw new Error('Rocket Builder is for 1 to 4 players')
   let rng = seed | 0
   /** @type {Partial<Record<Deck, string[]>>} */
@@ -80,8 +104,7 @@ export function newGame(names, seed = Date.now()) {
   return {
     players: names.map(name => /** @type {Player} */ ({name, hand: [], stack: [], turnsTaken: 0, launched: false})),
     decks: /** @type {Record<Deck, string[]>} */ (decks),
-    discards: {thruster: [], robonaut: [], refinery: [], reactor: [], generator: [], radiator: []},
-    current: 0, over: false, rng, nextUid: 1, log: [],
+    current: 0, over: false, rng, nextUid: 1, log: [], options, roundsDone: 0, events: [], acted: false,
   }
 }
 
@@ -101,33 +124,30 @@ function activePlayer(state) {
   return state.players[state.current]
 }
 
-/** Draws the top card of a deck, shuffling its discards back in when it runs out. Mutates `state`. @param {GameState} state @param {Deck} deck */
-function draw(state, deck) {
-  if (!state.decks[deck].length && state.discards[deck].length) {
-    const [shuffled, rng] = shuffle(state.discards[deck], state.rng)
-    state.decks[deck] = shuffled
-    state.discards[deck] = []
-    state.rng = rng
-  }
-  return state.decks[deck].shift() ?? null
-}
-
-/** Shuffles each empty deck's discards back in, so every deck shows a top card while it has any. Mutates `state`. @param {GameState} state */
-function refill(state) {
-  for (const deck of DECKS) {
-    if (state.decks[deck].length || !state.discards[deck].length) continue
-    const [shuffled, rng] = shuffle(state.discards[deck], state.rng)
-    state.decks[deck] = shuffled
-    state.discards[deck] = []
-    state.rng = rng
-  }
-}
-
 /** The face-up top card of a deck, or null when it is empty. @param {GameState} state @param {Deck} deck */
 export const topCard = (state, deck) => state.decks[deck][0] ?? null
 
-/** Cards left to draw from a deck, counting its discards. @param {GameState} state @param {Deck} deck */
-export const cardsLeft = (state, deck) => state.decks[deck].length + state.discards[deck].length
+/** Cards left to draw from a deck. Decks are not reshuffled: one that runs out stays empty until a card is put back. @param {GameState} state @param {Deck} deck */
+export const cardsLeft = (state, deck) => state.decks[deck].length
+
+/**
+ * Moves a card from a player's hand to the bottom of its deck, as a discard or a budget cut does,
+ * and logs it as "Ann <verb> Dumbo to the bottom of the thrusters deck".
+ * @param {GameState} state @param {number} playerIndex @param {number} handIndex @param {string} verb
+ * @returns {GameState}
+ */
+function handToDeck(state, playerIndex, handIndex, verb) {
+  const next = copy(state)
+  const me = next.players[playerIndex]
+  if (!me) throw new Error('No such player')
+  const id = me.hand[handIndex]
+  if (id === undefined) throw new Error('That card is not in hand')
+  me.hand.splice(handIndex, 1)
+  const deck = cardById(id).deck
+  next.decks[deck].push(id)
+  next.log.push(`${me.name} ${verb} ${cardById(id).name} to the bottom of the ${DECK_LABEL[deck].toLowerCase()} deck`)
+  return next
+}
 
 /** The support decks a card sends you to: one per kind of support it needs. @param {Card} card @returns {Deck[]} */
 export function supportDecks(card) {
@@ -139,27 +159,132 @@ export function supportDecks(card) {
   return out
 }
 
-/** Ends the active player's turn and moves to the next player still building. Mutates `state`. @param {GameState} state @param {boolean} counts */
-function endTurn(state, counts) {
-  if (counts) state.players[state.current].turnsTaken++
+/** Moves play to the next player still building, rolling for an event when a round ends. Mutates `state`. @param {GameState} state */
+function passTurn(state) {
+  state.acted = false
   const n = state.players.length
   for (let i = 1; i <= n; i++) {
     const next = (state.current + i) % n
     if (!isFinished(state.players[next])) {
       state.current = next
+      rollEvents(state)
       return
     }
   }
   state.over = true
 }
 
+/** The last round every player still building has finished. @param {GameState} state */
+export function roundsComplete(state) {
+  const building = state.players.filter(p => !isFinished(p))
+  return building.length ? Math.min(...building.map(p => p.turnsTaken)) : TURNS
+}
+
+/** Moves every deck's top card to the bottom of its deck. Mutates `state`. @param {GameState} state */
+function cycleDecks(state) {
+  for (const deck of DECKS) {
+    const top = state.decks[deck].shift()
+    if (top) state.decks[deck].push(top)
+  }
+}
+
+/** Records an event in the event list and the log. Mutates `state`. @param {GameState} state @param {number} round @param {EventKind} kind @param {string} text */
+function happened(state, round, kind, text) {
+  state.events.push({round, kind, text})
+  state.log.push(text)
+}
+
+/**
+ * Budget cuts: every player still building who holds cards must return one of their choice to the
+ * bottom of its deck at the start of their next turn (see budgetCut). Mutates `state`.
+ * @param {GameState} state @param {number} round
+ */
+function budgetCuts(state, round) {
+  const hit = state.players.filter(p => !isFinished(p) && p.hand.length)
+  for (const p of hit) p.budgetCut = true
+  happened(state, round, 'budgetCuts', hit.length
+    ? `After round ${round}, budget cuts: ${listNames(hit.map(p => p.name))} must ${hit.length > 1 ? 'each ' : ''}return a card from hand to the bottom of its deck`
+    : `After round ${round}, budget cuts, but nobody had cards in hand`)
+}
+
+/**
+ * A pad explosion: the heaviest card in each building player's stack, the one boosted last if
+ * several tie, is decommissioned back to their hand (E7). Players who have launched have left the
+ * pad. Mutates `state`.
+ * @param {GameState} state @param {number} round
+ */
+function padExplosion(state, round) {
+  const losses = []
+  for (const p of state.players) {
+    if (isFinished(p) || !p.stack.length) continue
+    const masses = stackCards(p).map(cardMass)
+    const heaviest = Math.max(...masses)
+    const i = masses.lastIndexOf(heaviest)
+    const [lost] = p.stack.splice(i, 1)
+    p.hand.push(lost.id)
+    losses.push(`${p.name}'s ${cardById(lost.id).name}`)
+  }
+  happened(state, round, 'padExplosion', losses.length
+    ? `After round ${round}, a pad explosion sent cards back to hand: ${losses.join('; ')}`
+    : `After round ${round}, a pad explosion, but every pad was empty`)
+}
+
+/**
+ * When a round finishes, rolls the event for it (EVENT_ROUNDS only). Mutates `state`.
+ * @param {GameState} state
+ */
+function rollEvents(state) {
+  const done = roundsComplete(state)
+  for (let round = state.roundsDone + 1; round <= done; round++) {
+    if (!EVENT_ROUNDS.includes(round)) continue
+    const [x, rng] = random(state.rng)
+    state.rng = rng
+    const {randomEvents} = state.options
+    if (x < INSPIRATION_CHANCE) {
+      cycleDecks(state)
+      happened(state, round, 'inspiration', `After round ${round}, inspiration struck: every deck's top card went to the bottom`)
+    } else if (randomEvents && x < INSPIRATION_CHANCE + BUDGET_CUTS_CHANCE && BUDGET_CUTS_ROUNDS.includes(round)) {
+      budgetCuts(state, round)
+    } else if (randomEvents && x >= INSPIRATION_CHANCE + BUDGET_CUTS_CHANCE && x < INSPIRATION_CHANCE + BUDGET_CUTS_CHANCE + PAD_EXPLOSION_CHANCE) {
+      padExplosion(state, round)
+    } else {
+      happened(state, round, 'none', `After round ${round}, no event`)
+    }
+  }
+  state.roundsDone = Math.max(state.roundsDone, done)
+}
+
+/** Whether a player still owes a card to budget cuts. @param {Player} p */
+export const owesBudgetCut = (p) => !!p.budgetCut
+
+/** Throws unless the active player may take, boost or seek inspiration. @param {GameState} state @param {boolean} [boosting] */
+function mayAct(state, boosting = false) {
+  const player = activePlayer(state)
+  if (state.acted) throw new Error(`${player.name} has already acted this turn; end the turn or launch`)
+  if (owesBudgetCut(player)) throw new Error(`${player.name} must first return a card to budget cuts`)
+  if (!boosting && mustBoost(player)) throw new Error(`${player.name} has ${player.hand.length} cards in hand and must boost`)
+}
+
+/**
+ * Budget cuts: the active player returns a card from hand to the bottom of its deck. This does not
+ * use a turn.
+ * @param {GameState} state @param {number} handIndex @returns {GameState}
+ */
+export function budgetCut(state, handIndex) {
+  const player = activePlayer(state)
+  if (!owesBudgetCut(player)) throw new Error(`${player.name} does not owe a card to budget cuts`)
+  const next = handToDeck(state, state.current, handIndex, 'returned')
+  next.players[next.current].budgetCut = false
+  return next
+}
+
 /** Draws a take from `deck`: its top card, then the top card of each support deck that card lists. Mutates `state`. @param {GameState} state @param {Deck} deck */
 function drawTake(state, deck) {
-  const main = draw(state, deck)
+  const main = state.decks[deck].shift()
   if (!main) throw new Error(`The ${DECK_LABEL[deck].toLowerCase()} deck is empty`)
   const cards = [main]
   for (const support of supportDecks(cardById(main))) {
-    const card = draw(state, support)
+    const card = state.decks[support].shift()
     if (card) cards.push(card)
   }
   return cards
@@ -179,28 +304,37 @@ export function previewTake(state, deck) {
  * @param {GameState} state @param {Deck} deck @returns {GameState}
  */
 export function take(state, deck) {
-  const player = activePlayer(state)
-  if (mustBoost(player)) throw new Error(`${player.name} has ${player.hand.length} cards in hand and must boost`)
+  mayAct(state)
   const next = copy(state)
   const me = next.players[next.current]
   const [main, ...supports] = drawTake(next, deck)
   me.hand.push(main, ...supports)
   next.log.push(`${me.name} took ${cardById(main).name}${supports.length ? `, plus ${supports.map(id => cardById(id).name).join(' and ')}` : ''}`)
-  refill(next)
-  endTurn(next, true)
+  next.acted = true
   return next
 }
 
 /**
+ * The mass a boost would lift: each picked card's mass, with radiators on the side picked.
+ * @param {string[]} hand @param {{index: number, heavy?: boolean}[]} picks
+ */
+export const boostMass = (hand, picks) =>
+  picks.reduce((sum, p) => sum + cardMass({uid: '', card: cardById(hand[p.index]), heavy: !!p.heavy}), 0)
+
+/**
  * Boosts cards from hand into the stack. Each pick names a card in hand by its index; a radiator
- * also says which side is up.
+ * also says which side is up. Together the cards may weigh at most BOOST_MASS_LIMIT, unless a
+ * single heavier card goes up alone.
  * @param {GameState} state @param {{index: number, heavy?: boolean}[]} picks @returns {GameState}
  */
 export function boost(state, picks) {
+  mayAct(state, true)
   const player = activePlayer(state)
   if (!picks.length) throw new Error('Pick at least one card to boost')
   const indexes = new Set(picks.map(p => p.index))
   if (indexes.size !== picks.length || picks.some(p => p.index < 0 || p.index >= player.hand.length)) throw new Error('Those cards are not all in hand')
+  const mass = boostMass(player.hand, picks)
+  if (picks.length > 1 && mass > BOOST_MASS_LIMIT) throw new Error(`One boost lifts at most ${BOOST_MASS_LIMIT} mass; those cards weigh ${mass}`)
   const next = copy(state)
   const me = next.players[next.current]
   for (const pick of picks) {
@@ -209,44 +343,76 @@ export function boost(state, picks) {
   }
   me.hand = me.hand.filter((_, i) => !indexes.has(i))
   next.log.push(`${me.name} boosted ${picks.map(p => cardById(player.hand[p.index]).name).join(', ')}`)
-  endTurn(next, true)
+  next.acted = true
   return next
 }
 
 /**
- * Discards a card from a player's hand (by index) or stack (by uid). This does not use a turn.
- * @param {GameState} state @param {number} playerIndex @param {{hand: number}|{stack: string}} which @returns {GameState}
+ * Discards a card from a player's hand to the bottom of its deck. This does not use a turn.
+ * @param {GameState} state @param {number} playerIndex @param {{hand: number}} which @returns {GameState}
  */
 export function discard(state, playerIndex, which) {
-  const next = copy(state)
+  const next = handToDeck(state, playerIndex, which.hand, 'discarded')
   const me = next.players[playerIndex]
-  if (!me) throw new Error('No such player')
-  /** @type {string|undefined} */
-  let id
-  if ('hand' in which) {
-    id = me.hand[which.hand]
-    if (id === undefined) throw new Error('That card is not in hand')
-    me.hand.splice(which.hand, 1)
-    next.log.push(`${me.name} discarded ${cardById(id).name} from hand`)
-  } else {
-    const i = me.stack.findIndex(en => en.uid === which.stack)
-    if (i < 0) throw new Error('That card is not in the stack')
-    id = me.stack[i].id
-    me.stack.splice(i, 1)
-    next.log.push(`${me.name} discarded ${cardById(id).name} from their stack`)
-  }
-  next.discards[cardById(id).deck].push(id)
-  refill(next)
+  // With nothing left in hand, there is nothing to give up to budget cuts.
+  if (!me.hand.length) me.budgetCut = false
   return next
 }
 
-/** The active player launches: their game ends, and the turns they did not use score. @param {GameState} state @returns {GameState} */
+/**
+ * Decommissions a card from a player's stack back to their hand (E7), for instance to boost a
+ * radiator again with its other side up. This does not use a turn.
+ * @param {GameState} state @param {number} playerIndex @param {string} uid @returns {GameState}
+ */
+export function decommission(state, playerIndex, uid) {
+  const next = copy(state)
+  const me = next.players[playerIndex]
+  if (!me) throw new Error('No such player')
+  const i = me.stack.findIndex(en => en.uid === uid)
+  if (i < 0) throw new Error('That card is not in the stack')
+  const [entry] = me.stack.splice(i, 1)
+  me.hand.push(entry.id)
+  next.log.push(`${me.name} decommissioned ${cardById(entry.id).name} back to hand`)
+  return next
+}
+
+/** The active player seeks inspiration: every deck's top card goes to the bottom of its deck. @param {GameState} state @returns {GameState} */
+export function inspire(state) {
+  mayAct(state)
+  const next = copy(state)
+  cycleDecks(next)
+  next.log.push(`${next.players[next.current].name} sought inspiration: every deck's top card went to the bottom`)
+  next.acted = true
+  return next
+}
+
+/** The active player ends their turn after taking, boosting or seeking inspiration. @param {GameState} state @returns {GameState} */
+export function endTurn(state) {
+  const player = activePlayer(state)
+  if (!state.acted) throw new Error(`${player.name} must take, boost or seek inspiration first, or launch`)
+  const next = copy(state)
+  next.players[next.current].turnsTaken++
+  passTurn(next)
+  return next
+}
+
+/** Turns the active player would have to spare if they launched now. @param {GameState} state */
+export const turnsToSpare = (state) => TURNS - state.players[state.current].turnsTaken - (state.acted ? 1 : 0)
+
+/**
+ * The active player launches, instead of acting or after it: their game ends, and the turns they
+ * did not use score.
+ * @param {GameState} state @returns {GameState}
+ */
 export function launch(state) {
   activePlayer(state)
+  const spare = turnsToSpare(state)
   const next = copy(state)
   const me = next.players[next.current]
+  if (next.acted) me.turnsTaken++
   me.launched = true
-  next.log.push(`${me.name} launched with ${TURNS - me.turnsTaken} turn${TURNS - me.turnsTaken === 1 ? '' : 's'} to spare`)
-  endTurn(next, false)
+  me.budgetCut = false
+  next.log.push(`${me.name} launched with ${spare} turn${spare === 1 ? '' : 's'} to spare`)
+  passTurn(next)
   return next
 }

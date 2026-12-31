@@ -11,7 +11,7 @@ import {
 } from './rules.js'
 import {MAX_DRY_MASS} from './fuelStrip.js'
 import {Icon} from './icons.js'
-import {CardFace, FaceStats, fracText, signed, subtypeTitle} from './cardFace.js'
+import {CardFace, FaceStats, TriangleBadge, fracText, signed, subtypeTitle} from './cardFace.js'
 
 const e = React.createElement
 
@@ -155,24 +155,6 @@ function StackPanel({stack, selected, settings, setSettings, status, toggleSelec
 }
 
 // --- Activation results ---
-
-/** @param {{tri: NonNullable<RootResult['triangle']>}} props */
-function TriangleBadge({tri}) {
-  const fill = tri.fuelType === 'water' ? '#1e88e5' : '#8d8d8d'
-  const fuelSize = tri.fuel.length > 2 ? 12 : 18
-  return e('svg', {className: 'Triangle', viewBox: '0 0 130 112', role: 'img', 'aria-label': `Net thrust ${tri.net}, fuel consumption ${tri.fuel}`},
-    e('polygon', {points: '65,4 126,108 4,108', fill}),
-    tri.afterburn !== null && e('g', null,
-      e('circle', {cx: 65, cy: 38, r: 13, fill: tri.afterburnUsed ? '#ffd000' : '#f39200'}),
-      e('text', {x: 65, y: 44, fontSize: 16, style: {fill: '#000'}}, String(tri.afterburn))),
-    tri.solar && e(Icon, {name: 'sun', x: 54, y: 56, width: 22, height: 22, style: {color: '#ffd000'}}),
-    e('circle', {cx: 38, cy: 86, r: 18, fill: '#e6007e'}),
-    e('text', {x: 38, y: 93, fontSize: 20}, String(tri.net)),
-    tri.push && e('polygon', {points: '59,90 73,97 59,104', fill: '#fff'}),
-    e('circle', {cx: 92, cy: 86, r: 18, fill: '#ffffff'}),
-    e('text', {x: 92, y: 86 + fuelSize / 3, fontSize: fuelSize, style: {fill}}, tri.fuel),
-  )
-}
 
 /** @param {{lines: {label: string, value: number|string}[], total?: {label: string, value: number|string}}} props */
 function Lines({lines, total}) {

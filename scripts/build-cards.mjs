@@ -253,14 +253,17 @@ const EFFECTS = {
   'Laser-Heated Pedestal Growth': {sizeRollModifier: {value: -1, platform: 'raygun'}},
   'Biophytolytic Algal Farm': {sizeRollModifier: {value: -2, spectral: 'D'}},
   'Lorentz-Propelled Microprobe': {reroll: true},
-  // Sails burn up in an aerobrake hazard whether or not they are activated (H6b).
-  'Photon Heliogyro': {aerobrakeBurnup: true},
-  'Electric Sail': {aerobrakeBurnup: true},
-  'Photon Kite Sail': {aerobrakeBurnup: true},
+  // Sails burn up in an aerobrake hazard whether or not they are activated (H6b). All but the Mag
+  // Sail are immune to belt rolls (H10) and flares (K2d).
+  'Photon Heliogyro': {aerobrakeBurnup: true, beltImmune: true},
+  'Electric Sail': {aerobrakeBurnup: true, beltImmune: true},
+  'Photon Kite Sail': {aerobrakeBurnup: true, beltImmune: true},
   'Mag Sail': {aerobrakeBurnup: true},
 }
 // rules.js splits this sentence off the sail Ability, so it must lead the text.
 const BURNUP_TEXT = 'Aerobrake decommission.'
+// The Ability text of the cards flagged beltImmune.
+const BELT_IMMUNE_TEXT = 'Immune to Flare & Belt Rolls.'
 
 const cards = [...thrusters, ...robonauts, ...refineries, ...reactors, ...generators, ...radiators]
   .map(c => ({...c, effects: EFFECTS[c.name] ?? {}}))
@@ -277,6 +280,7 @@ for (const name of Object.keys(EFFECTS)) {
 }
 for (const c of cards) {
   if (c.effects.aerobrakeBurnup && !c.ability?.startsWith(BURNUP_TEXT)) throw new Error(`${c.id}: a sail Ability should start with ${JSON.stringify(BURNUP_TEXT)}`)
+  if (!!c.effects.beltImmune !== !!c.ability?.includes(BELT_IMMUNE_TEXT)) throw new Error(`${c.id}: flag beltImmune exactly when the Ability says ${JSON.stringify(BELT_IMMUNE_TEXT)}`)
 }
 
 const out = {
