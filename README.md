@@ -7,6 +7,8 @@ Two browser tools for the patent cards of the board game [High Frontier 4 All](h
 
 Both run in the browser; there is nothing to install. `index.html` links to them.
 
+![A two-player game of Rocket Builder at turn 7 of 12: the turn dial, the six decks with their top cards, Ada's hand, the score her rocket would get if the game ended now, and her stack](docs/rocket-builder.png)
+
 ## Rocket Builder
 
 Rocket Builder is built on the stack builder's rules engine. Each deck holds the white side of its patent cards, with its top card face up. On a turn you either take the top card of a deck, plus the top card of each support deck that card lists, boost cards from your hand into your stack, up to 4 mass at once, or seek inspiration, which moves every deck's top card to the bottom; then you end your turn, or launch. With 4 or more cards in hand you must boost. You can discard from your hand to the bottom of a card's deck, or decommission cards from your stack back to your hand, at any time; decks are not reshuffled. After every other turn there is a 1 in 3 chance that inspiration strikes on its own; with the random events option, that roll can also bring budget cuts or a pad explosion. A dial beside the players tracks the turns and marks those event rolls. After 12 turns, or earlier if you launch, your rocket scores if it has an operational thruster, robonaut and refinery.
@@ -16,6 +18,8 @@ With the aqua option, each player starts with 6 aqua: a take costs 1 aqua for on
 The game's How to play panel explains turns, how rockets work, how to read a card, scoring and the options. The rules are in `src/game/game.js` and the points table in `src/game/scoring.js`.
 
 ## Stack builder
+
+![The stack builder with seven cards in a stack and Monoatomic Plug Nozzle selected with Pebble Bed Fission: the patent decks, the stack with each card's status, and the activation panel's support chain and dry thrust triangle, net thrust 7 and fuel 3 per burn](docs/stack-builder.png)
 
 The stack builder covers the core game's six patent decks. Add card sides to a stack, then click cards to select an activation: a thruster, robonaut or refinery plus its supports. It reports whether each selected card is supported (generators, reactors, Therms, solar power), and for a thruster it shows the dry thrust triangle: net thrust and fuel consumption with empty tanks, with each modifier listed, plus how the thrust changes as fuel is added. ⚡ picks the best support chain from the stack. The stack is saved in the URL, so a link reproduces it.
 
