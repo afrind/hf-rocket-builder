@@ -4,10 +4,10 @@ import {test, describe} from 'node:test'
 import assert from 'node:assert/strict'
 
 import {
-  DECKS, EVENT_ROUNDS, newGame, take, boost, boostMass, discard, decommission, launch, inspire, endTurn, turnsToSpare, budgetCut, owesBudgetCut, mustBoost, cardsLeft, supportDecks, cardById, turnsUnused, topCard, previewTake,
+  DECKS, EVENT_ROUNDS, newGame, take, boost, boostMass, discard, decommission, launch, inspire, endTurn, turnsToSpare, spareText, budgetCut, owesBudgetCut, mustBoost, cardsLeft, supportDecks, cardById, turnsUnused, topCard, previewTake,
   income, sell, AQUA_START, isFinished,
 } from '../src/game/game.js'
-import {scoreRocket, rocketParts, rocketStatus, tanksForBurns, fuelPoints, thrustPoints, fliesAfterIndustrializing, SCORING} from '../src/game/scoring.js'
+import {scoreRocket, rocketParts, rocketStatus, tanksForBurns, fuelUsePoints, fuelingRate, fuelingTurns, thrustPoints, fliesAfterIndustrializing, parOf, SCORING} from '../src/game/scoring.js'
 import {stackStatus, DEFAULT_SETTINGS} from '../src/stack/rules.js'
 import cardData from '../src/stack/cards.json' with {type: 'json'}
 
@@ -31,6 +31,10 @@ function stackDeck(state, ...names) {
   }
   return state
 }
+
+/** Game options for scoring an aqua game, with and without bank sales. */
+const AQUA = {aqua: true}
+const SALES = {aqua: true, sales: true}
 
 /** A rocket from card names; `name@heavy` turns a radiator heavy side up. @param {...string} names @returns {StackCard[]} */
 function rocket(...names) {
@@ -97,7 +101,7 @@ describe('turns', () => {
     assert.equal(turnsToSpare(g), 11)
     g = launch(g)
     assert.equal(g.players[0].turnsTaken, 1)
-    assert.equal(turnsUnused(g.players[0]), 11)
+    assert.equal(turnsUnused(g, g.players[0]), 11)
     assert.deepEqual(g.players[0].stack.map(en => en.id), [id('Dumbo')])
     assert.equal(g.current, 1)
     assert.equal(g.acted, false, 'Bo starts a fresh turn')
@@ -376,7 +380,7 @@ describe('turns', () => {
     g = playTurn(g)
     g = playTurn(g)
     g = launch(g)
-    assert.equal(turnsUnused(g.players[0]), 11)
+    assert.equal(turnsUnused(g, g.players[0]), 11)
     assert.equal(g.current, 1)
     g = playTurn(g)
     assert.equal(g.current, 1, 'Bo keeps playing after Ann launches')
@@ -464,37 +468,46 @@ describe('aqua', () => {
     assert.throws(() => sell(g, 9), /not in hand/)
   })
 
-  test('without a turn limit, the game runs past 12 turns, and its event rolls go round again', () => {
+  test('without a turn limit, the game runs past par 16, and its event rolls go round every 12 rounds', () => {
+    assert.equal(parOf({aqua: false}), 12)
+    assert.equal(parOf({aqua: true}), 16)
     let g = newGame(['Ann'], 3, {randomEvents: false, aqua: true})
     for (let i = 0; i < 14; i++) g = endTurn(income(g))
     assert.equal(g.over, false)
     assert.equal(isFinished(g, g.players[0]), false)
     assert.equal(g.players[0].turnsTaken, 14)
     assert.deepEqual(g.events.map(ev => ev.round), [...EVENT_ROUNDS, 13], 'round 13 rolls like round 1')
+    assert.equal(turnsToSpare(g), 2)
+    for (let i = 0; i < 4; i++) g = endTurn(income(g))
     assert.equal(turnsToSpare(g), -2)
     g = launch(g)
     assert.equal(g.over, true)
-    assert.equal(turnsUnused(g.players[0]), -2)
-    assert.match(g.log[g.log.length - 1], /Ann launched 2 turns late$/)
+    assert.equal(turnsUnused(g, g.players[0]), -2)
+    assert.match(g.log[g.log.length - 1], /Ann launched 2 turns past par$/)
+    assert.deepEqual([3, 0, -1].map(n => spareText(n, {randomEvents: false, aqua: true})), ['3 turns short of par', 'on par', '1 turn past par'])
+    assert.equal(spareText(3, {randomEvents: false, aqua: false}), 'with 3 turns to spare')
   })
 
-  test('each turn past 12 costs a point at launch', () => {
-    const late = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'), {turnsUnused: -3})
-    assert.deepEqual(late.lines.filter(l => l.label === 'Late launch').map(l => [l.points, l.detail]), [[-3, '3 turns past 12']])
-    assert.equal(late.total, 9 - 3)
-  })
-
-  test('aqua left at launch counts toward the fuel tanks for 3 burns', () => {
-    // The example rocket from the scoring tests needs 4 tanks.
+  test('at launch, each turn short of par 16 scores a point and each turn past it costs one', () => {
     const stack = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding')
-    const fuel = (/** @type {number|undefined} */ aqua) => {
-      const line = scoreRocket(stack, {aqua}).lines.find(l => l.label === 'Fuel for 3 burns')
+    const launchLine = (/** @type {number} */ turnsUnused) => scoreRocket(stack, {turnsUnused, options: AQUA}).lines
+      .filter(l => /launch/.test(l.label)).map(l => [l.label, l.points, l.detail])
+    assert.deepEqual(launchLine(-3), [['Late launch', -3, '3 turns past par 16']])
+    assert.deepEqual(launchLine(2), [['Early launch', 2, '2 turns short of par 16']])
+    assert.equal(scoreRocket(stack, {turnsUnused: -3, options: AQUA}).total, 8 - 3)
+  })
+
+  test('aqua left at launch fills fuel tanks, so fueling takes less time', () => {
+    // The example rocket from the scoring tests needs 4 tanks, 2 turns of fueling at 2 a turn.
+    const stack = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding')
+    const fueling = (/** @type {number|undefined} */ aqua) => {
+      const line = scoreRocket(stack, aqua === undefined ? {} : {aqua, options: AQUA}).lines.find(l => l.label === 'Fueling')
       return [line?.points, line?.detail]
     }
-    assert.deepEqual(fuel(undefined), [0, '4 tanks'])
-    assert.deepEqual(fuel(0), [0, '4 tanks − 0 aqua on hand = 4'])
-    assert.deepEqual(fuel(3), [6, '4 tanks − 3 aqua on hand = 1'])
-    assert.deepEqual(fuel(9), [6, '4 tanks − 9 aqua on hand = 0'])
+    assert.deepEqual(fueling(undefined), [-2, '4 tanks, at 2 a turn: 2 turns'])
+    assert.deepEqual(fueling(0), [-2, '4 tanks − 0 aqua on hand = 4, at 2 a turn: 2 turns'])
+    assert.deepEqual(fueling(3), [-1, '4 tanks − 3 aqua on hand = 1, at 2 a turn: 1 turn'])
+    assert.deepEqual(fueling(9), [0, '4 tanks − 9 aqua on hand = 0'])
   })
 })
 
@@ -507,8 +520,39 @@ describe('scoring', () => {
     assert.equal(tanksForBurns(20, 5), 15, 'past the top of the strip, a tank a step')
   })
 
-  test('fuel scores +6 for 0–1 tanks down to 0 for 4–5, then −1 a tank', () => {
-    assert.deepEqual([0, 1, 2, 3, 4, 5, 6, 7, 10, 15].map(fuelPoints), [6, 6, 3, 3, 0, 0, -1, -2, -5, -10])
+  test('fuel use scores +3 for 0–1 a burn down to 0 for 4, then −1 a step', () => {
+    assert.deepEqual([0, 1, 1.5, 2, 3, 4, 4.5, 5, 8].map(fuelUsePoints), [3, 3, 2, 2, 1, 0, -1, -1, -4])
+  })
+
+  test('fueling fills 2 tanks a turn, or 1.5 with bank sales, rounded up to whole turns', () => {
+    assert.equal(fuelingRate({aqua: false}), 2)
+    assert.equal(fuelingRate({aqua: true, sales: false}), 2)
+    assert.equal(fuelingRate({aqua: true, sales: true}), 1.5)
+    assert.deepEqual([[0, 2], [11, 2], [12, 2], [3, 1.5], [11, 1.5]].map(([t, r]) => fuelingTurns(t, r)), [0, 6, 6, 2, 8])
+  })
+
+  test('a thirsty rocket scores the same launched early or fueled up first', () => {
+    const kuck = rocket('Kuck Mosquito', 'Lyman Alpha Trap', 'Supercritical Drying')
+    const line = (/** @type {import('../src/game/scoring.js').RocketScore} */ s, /** @type {string} */ label) => s.lines.find(l => l.label === label)
+    // Launched 7 turns short of par with 1 aqua, it needs 12 tanks: 11 more fill in 6 turns.
+    const early = scoreRocket(kuck, {turnsUnused: 7, aqua: 1, options: AQUA})
+    assert.equal(line(early, 'Fuel use')?.points, -4)
+    assert.equal(line(early, 'Fuel use')?.detail, '8 a burn')
+    assert.equal(line(early, 'Fueling')?.points, -6)
+    assert.equal(line(early, 'Fueling')?.detail, '12 tanks − 1 aqua on hand = 11, at 2 a turn: 6 turns')
+    assert.equal(early.fuelingTurns, 6)
+    const fueled = scoreRocket(kuck, {turnsUnused: 1, aqua: 13, options: AQUA})
+    assert.equal(line(fueled, 'Fueling')?.points, 0)
+    assert.equal(fueled.total, early.total)
+    // With bank sales fueling is slower; without aqua every tank is still to fill.
+    assert.equal(scoreRocket(kuck, {turnsUnused: 7, aqua: 1, options: SALES}).total, early.total - 2)
+    assert.equal(line(scoreRocket(kuck, {turnsUnused: 7}), 'Fueling')?.detail, '12 tanks, at 2 a turn: 6 turns')
+  })
+
+  test('an efficient rocket beats a thirsty one fueled by the same turn', () => {
+    const kuck = scoreRocket(rocket('Kuck Mosquito', 'Lyman Alpha Trap', 'Supercritical Drying'), {turnsUnused: 1, aqua: 13, options: AQUA})
+    const resistojet = scoreRocket(rocket('CVD Molding', 'Tungsten Resistojet', 'Magnetoshell Plasma Parachute'), {turnsUnused: 1, aqua: 13, options: AQUA})
+    assert.ok(resistojet.total > kuck.total, `${resistojet.total} > ${kuck.total}`)
   })
 
   test('a rocket without a robonaut or refinery scores nothing', () => {
@@ -518,15 +562,16 @@ describe('scoring', () => {
   })
 
   test('a working rocket scores its dry mass, fuel and bonuses', () => {
-    // Dry mass 5 (scout). Plug nozzle 4 + Cermet 3 = net 7 (+3); 3 burns of 3 fuel need 4 tanks.
-    // Lowest rad-hard 5 ≥ 6 − 7; no solar, so it works at Neptune. Nuclear Drill as the thruster
-    // (net 8, also +3, but 6 tanks for −1) scores less, so the plug nozzle is kept.
+    // Dry mass 5 (scout). Plug nozzle 4 + Cermet 3 = net 7 (+3); it uses 3 fuel a burn (+1), and
+    // 3 burns need 4 tanks, 2 turns of fueling (−2). Lowest rad-hard 5 ≥ 6 − 7; no solar, so it
+    // works at Neptune. Nuclear Drill as the thruster (net 8, also +3, but 4 fuel a burn for 0 and
+    // 6 tanks for −3) scores less, so the plug nozzle is kept.
     const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
     assert.equal(s.valid, true)
     assert.deepEqual(s.lines.filter(l => !l.missed).map(l => [l.label, l.points]), [
-      ['Dry mass', 3], ['Fuel for 3 burns', 0], ['Thrust', 3], ['Prospecting', 0], ['Rad-hard', 2], ['Outer-planet ready', 1],
+      ['Dry mass', 3], ['Fuel use', 1], ['Fueling', -2], ['Thrust', 3], ['Prospecting', 0], ['Rad-hard', 2], ['Outer-planet ready', 1],
     ])
-    assert.equal(s.total, 9)
+    assert.equal(s.total, 8)
   })
 
   test('the rocket view shows the thruster and robonaut the score uses', () => {
@@ -569,7 +614,8 @@ describe('scoring', () => {
   })
 
   test('a dirt-burning thruster scores +1; a water one lists it as missed', () => {
-    const dirt = scoreRocket(rocket('Mass Driver', 'Flywheel Compulsator', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
+    // Flywheel Tractor does not thrust, so Mass Driver is the thruster.
+    const dirt = scoreRocket(rocket('Mass Driver', 'Flywheel Compulsator', 'Cermet NERVA Fission', 'Flywheel Tractor', 'CVD Molding'))
     assert.deepEqual(dirt.lines.find(l => l.label === 'Dirt fuel'), {label: 'Dirt fuel', points: SCORING.dirtFuel, detail: 'Mass Driver burns dirt'})
     const water = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
     assert.deepEqual(water.lines.find(l => l.label === 'Dirt fuel'),
@@ -632,7 +678,7 @@ describe('scoring', () => {
     assert.equal(line?.missed, true)
     assert.equal(line?.detail, 'Without Tungsten Resistojet, Foamglass Sintering and Radioisotope Stirling, Magnetocaloric Refrigerator stops working too, '
       + 'and Monoatomic Plug Nozzle works only while afterburning')
-    assert.equal(s.total, 5)
+    assert.equal(s.total, 4)
     const shared = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
     assert.match(shared.lines.find(l => l.label === 'Flies after industrializing')?.detail ?? '',
       /^Without Nuclear Drill, CVD Molding and Cermet NERVA Fission, Monoatomic Plug Nozzle stops working: it needs a ∿ reactor/)
@@ -711,11 +757,11 @@ describe('scoring', () => {
     const chute = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Magnetoshell Plasma Parachute'))
     assert.ok(chute.lines.some(l => l.label === 'Parachute' && !l.missed), JSON.stringify(chute.lines))
     const early = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'), {turnsUnused: 3})
-    assert.equal(early.total, 12)
+    assert.equal(early.total, 8 + 3)
     const sail = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Photon Kite Sail'))
     assert.ok(sail.lines.some(l => l.label === 'Solar sail' && !l.missed && l.points === SCORING.sail), JSON.stringify(sail.lines))
     // The sail weighs nothing, so it adds its own bonus, and it flies on after industrializing.
     assert.match(sail.lines.find(l => l.label === 'Flies after industrializing')?.detail ?? '', /Photon Kite Sail still flies without Nuclear Drill, CVD Molding and Cermet NERVA Fission/)
-    assert.equal(sail.total, 9 + SCORING.sail + SCORING.industrialize)
+    assert.equal(sail.total, 8 + SCORING.sail + SCORING.industrialize)
   })
 })

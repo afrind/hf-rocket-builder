@@ -17,7 +17,7 @@ import {
   AQUA_START, AQUA_SALE, aquaIncome, takeCost, income, sell, fullHandChoices, affordsSupports, supportDecks, cycleRound, spareText, boostProblem,
   EVENT_ROUNDS, INSPIRATION_CHANCE, BUDGET_CUTS_ROUNDS, BUDGET_CUTS_CHANCE, PAD_EXPLOSION_CHANCE,
 } from './game.js'
-import {scoreRocket, rocketParts, rocketStatus, SCORING, TURNS, BURNS} from './scoring.js'
+import {scoreRocket, rocketParts, rocketStatus, fuelingRate, SCORING, TURNS, AQUA_PAR, BURNS} from './scoring.js'
 
 const e = React.createElement
 
@@ -70,7 +70,7 @@ const turnNumber = (game, turn) => game.options.aqua ? `${turn}` : `${turn} of $
 const pointsText = (n) => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0'
 
 /** @param {GameState} game @param {Player} p */
-const scoreOf = (game, p) => scoreRocket(stackCards(p), {turnsUnused: turnsUnused(p), aqua: game.options.aqua ? p.aqua : undefined})
+const scoreOf = (game, p) => scoreRocket(stackCards(p), {turnsUnused: turnsUnused(game, p), aqua: p.aqua, options: game.options})
 
 /** The most drops drawn for a player's aqua; the count says the rest. */
 const AQUA_DROPS = 12
@@ -208,7 +208,7 @@ function Rules({options}) {
     e('li', null, 'Undo takes back a boost, discard or decommission during your turn.'),
     e('li', null, `After every other turn, inspiration can strike on its own (${odds(INSPIRATION_CHANCE)}).${randomEvents ? ' The same roll can bring budget cuts or a pad explosion (see Options).' : ''}`),
     aqua
-      ? e('li', null, `There is no turn limit: launch when you are ready, before or after acting. Each turn short of ${TURNS} scores ${s.earlyLaunchPerTurn}, and each turn past ${TURNS} costs ${s.earlyLaunchPerTurn}.`)
+      ? e('li', null, `There is no turn limit: launch when you are ready, before or after acting. Par is ${AQUA_PAR} turns: each turn short of it scores ${s.earlyLaunchPerTurn}, and each turn past it costs ${s.earlyLaunchPerTurn}.`)
       : e('li', null, `The game ends after ${TURNS} turns each. You can launch early, before or after acting; each unused turn scores ${s.earlyLaunchPerTurn}.`))
 
   const classes = weightClasses()
@@ -229,7 +229,7 @@ function Rules({options}) {
     lead('Industrializing', 'builds the factory: the robonaut, the refinery and the generators and reactors they use stay behind, and the rest flies on.'),
     lead('Rad-hard.', 'In the full game, crossing a radiation belt rolls a die minus net thrust, and each card with lower rad-hard is lost. Here it is a bonus instead: if every card\'s rad-hard is at least 6 − net thrust, the rocket would always get through.'))
 
-  const lastTank = s.fuelTanks[s.fuelTanks.length - 1].max
+  const lastUse = s.fuelUse[s.fuelUse.length - 1].max
   const scoring = e(React.Fragment, null,
     e('p', null, 'Your rocket scores only with an operational thruster that can move, robonaut and refinery. A robonaut with a thrust triangle can be the thruster too.'),
     e('table', {className: 'Lines Rules-scoring'}, e('tbody', null,
@@ -238,10 +238,12 @@ function Rules({options}) {
         {cells: ranges(s.dryMass, 0)},
         {cells: s.dryMass.map(b => pointsText(b.points)), kind: 'points'},
       ]))),
-      e('tr', null, e('td', null, `Fuel tanks for ${BURNS} burns${aqua ? ', less the aqua left at launch' : ''}`), e('td', null, miniTable([
-        {cells: [...ranges(s.fuelTanks, 0), `${lastTank + 1}+`]},
-        {cells: [...s.fuelTanks.map(b => pointsText(b.points)), `−${s.fuelTankPenalty} per tank`], kind: 'points'},
+      e('tr', null, e('td', null, 'Fuel use: the thruster\'s fuel number a burn, rounded up'), e('td', null, miniTable([
+        {cells: [...s.fuelUse.map((b, i) => i === 0 ? `0–${b.max}` : `${b.max}`), `${lastUse + 1}+`]},
+        {cells: [...s.fuelUse.map(b => pointsText(b.points)), `−${s.fuelUsePenalty} per step`], kind: 'points'},
       ]))),
+      e('tr', null, e('td', null, `Fueling: the tanks for ${BURNS} burns${aqua ? ', less the aqua left at launch,' : ''} fill at ${fuelingRate(options)} a turn after you launch`),
+        e('td', null, `−${s.earlyLaunchPerTurn} per turn, rounded up`)),
       e('tr', null, e('td', null, 'Net thrust'), e('td', null, miniTable([
         {cells: ranges(s.thrust, 1)},
         {cells: s.thrust.map(b => pointsText(b.points)), kind: 'points'},
@@ -260,9 +262,9 @@ function Rules({options}) {
   const optionRules = e('ul', null,
     lead('Random events.', `The event roll can also bring budget cuts (${odds(BUDGET_CUTS_CHANCE)}, after turns ${BUDGET_CUTS_ROUNDS.join(' and ')}): each player with cards in hand returns one to the bottom of its deck. Or a pad explosion (${odds(PAD_EXPLOSION_CHANCE)}): the heaviest card in each stack goes back to hand.`),
     lead('Aqua.', `You start with ${AQUA_START} aqua. Taking 1 card costs ${takeCost(1)}, taking 2 or 3 costs ${takeCost(2)}; with ${takeCost(1)} aqua you take the top card alone. Boosting costs 1 aqua per mass, without the ${BOOST_MASS_LIMIT}-mass limit. Instead of acting you can take ${aquaIncome(false)} aqua of income, even with a full hand.`),
-    lead('Aqua at launch', `counts toward the fuel tanks for ${BURNS} burns.`),
-    lead('Aqua games have no turn limit.', `The game ends when everyone has launched, and each turn past ${TURNS} costs ${plural(s.earlyLaunchPerTurn, 'point')}.`),
-    lead('Bank sales.', `Income drops to ${aquaIncome(true)}, and instead of acting you can sell a card from your hand for ${AQUA_SALE} aqua.`))
+    lead('Aqua at launch', `fills fuel tanks for ${BURNS} burns, so fueling after launch takes less time.`),
+    lead('Aqua games have no turn limit.', `The game ends when everyone has launched. Par is ${AQUA_PAR} turns rather than ${TURNS}, to allow for gathering aqua and fueling: each turn past it costs ${plural(s.earlyLaunchPerTurn, 'point')}.`),
+    lead('Bank sales.', `Income drops to ${aquaIncome(true)}, and instead of acting you can sell a card from your hand for ${AQUA_SALE} aqua. Fueling after launch goes at ${fuelingRate({aqua: true, sales: true})} tanks a turn.`))
 
   /** @type {Record<typeof RULE_TABS[number], React.ReactNode>} */
   const body = {Turns: turns, Rockets: rockets, Cards: e(CardKey), Scoring: scoring, Options: optionRules}
@@ -353,7 +355,7 @@ function PlayersBar({game, scores}) {
   return e('div', {className: 'Track'}, e(TurnDial, {game}), e('div', {className: 'Players'},
     game.players.map((p, i) => e('div', {key: i, className: `Player${i === game.current && !game.over ? ' Player--current' : ''}`},
       e('div', {className: 'Player-name'}, p.name),
-      e('div', {className: 'Player-turn'}, p.launched ? `Launched (${pointsText(turnsUnused(p))})` : isFinished(game, p) ? 'Done'
+      e('div', {className: 'Player-turn'}, p.launched ? `Launched (${pointsText(turnsUnused(game, p))})` : isFinished(game, p) ? 'Done'
         : `Turn ${turnNumber(game, p.turnsTaken + 1)}`),
       e('div', {className: 'Player-counts'}, `${p.hand.length} in hand · ${p.stack.length} in stack`),
       game.options.aqua && e('div', null, e(AquaDrops, {aqua: p.aqua})),
@@ -410,8 +412,11 @@ function Turn({game, act, undo, score, parts}) {
   const cutting = owesBudgetCut(me)
   const forced = mustBoost(me)
   const spare = turnsToSpare(game)
+  // The turn the tanks would be full if the player launched now.
+  const fueledBy = score.valid ? me.turnsTaken + (acted ? 1 : 0) + score.fuelingTurns : null
   const launchButton = e('button', {
-    onClick: () => act(launch), title: `End your game now; each unused turn scores a point${aqua ? `, and each turn past ${TURNS} costs one` : ''}`,
+    onClick: () => act(launch),
+    title: aqua ? `End your game now; each turn short of par ${AQUA_PAR} scores a point, and each turn past it costs one` : 'End your game now; each unused turn scores a point',
   }, `Launch now (${pointsText(spare)})`)
   const endTurnButton = e('button', {className: 'Primary', onClick: () => act(endTurn)}, 'End turn')
   const status = React.useMemo(() => rocketStatus(stackCards(me)), [me])
@@ -443,7 +448,10 @@ function Turn({game, act, undo, score, parts}) {
       aqua && e('div', {className: 'Turn-aqua'}, e(AquaDrops, {aqua: me.aqua}),
         e('span', {className: 'Status-reason'}, `Take 1 card: ${takeCost(1)} · with supports: ${takeCost(2)} · boost: 1 per mass · income: +${aquaIncome(game.options.sales)}` +
           (game.options.sales ? ` · sell a card: +${AQUA_SALE}` : ''))),
-      acted && e('p', {className: 'Status Status--ok'}, `Done for this turn. End your turn, or launch now ${spareText(spare)}.`),
+      fueledBy !== null && e('p', {className: 'Status-reason'}, score.fuelingTurns
+        ? `⛽ Launch now and fueling takes ${plural(score.fuelingTurns, 'turn')}: fueled by turn ${fueledBy}.`
+        : `⛽ Launch now and your tanks are already full for ${BURNS} burns.`),
+      acted && e('p', {className: 'Status Status--ok'}, `Done for this turn. End your turn, or launch now ${spareText(spare, game.options)}.`),
       e('h3', null, 'Take a card',
         e('span', {className: 'Turn-actions'},
           aqua && e('button', {

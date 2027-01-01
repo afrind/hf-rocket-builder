@@ -20,14 +20,14 @@
 // its supports), and a boost costs 1 aqua per mass, with no mass limit. Instead of taking, boosting
 // or seeking inspiration, a player may take 2 aqua of income, even with a full hand. With the bank
 // sales option, income is 1 aqua, and a player may instead sell a card from hand to the bank for 3
-// aqua, which sends it to the bottom of its deck. Aqua left at launch counts toward the fuel for
-// three burns (see scoring.js). There is no turn limit: the game ends when every player has
-// launched, and the turns past 12 cost points at launch as the turns short of 12 earn them. The
-// event rolls go round again every 12 rounds.
+// aqua, which sends it to the bottom of its deck. Aqua left at launch fills fuel tanks for three
+// burns (see scoring.js). There is no turn limit: the game ends when every player has launched,
+// and at launch each turn short of par (16, AQUA_PAR in scoring.js) scores a point and each turn
+// past it costs one. The event rolls go round again every 12 rounds.
 
 import cardData from '../stack/cards.json' with {type: 'json'}
 import {cardMass, plural} from '../stack/rules.js'
-import {TURNS, listNames} from './scoring.js'
+import {TURNS, listNames, parOf} from './scoring.js'
 
 /** @typedef {import('../stack/rules.js').Card} Card */
 /** @typedef {import('../stack/rules.js').Deck} Deck */
@@ -139,11 +139,11 @@ export const isFinished = (state, p) => p.launched || (!state.options.aqua && p.
 /** @param {Player} p */
 export const mustBoost = (p) => p.hand.length >= HAND_LIMIT
 /**
- * Turns a player had left when they launched, which score; with the aqua option, turns past TURNS
- * count as negative.
- * @param {Player} p
+ * Turns short of par a player launched, which score (see parOf); with the aqua option, turns past
+ * par count as negative.
+ * @param {GameState} state @param {Player} p
  */
-export const turnsUnused = (p) => p.launched ? TURNS - p.turnsTaken : 0
+export const turnsUnused = (state, p) => p.launched ? parOf(state.options) - p.turnsTaken : 0
 
 /** @param {GameState} state */
 const copy = (state) => /** @type {GameState} */ (JSON.parse(JSON.stringify(state)))
@@ -512,15 +512,20 @@ export function endTurn(state) {
   return next
 }
 
-/** Turns the active player would have to spare if they launched now; with the aqua option, negative past TURNS. @param {GameState} state */
-export const turnsToSpare = (state) => TURNS - state.players[state.current].turnsTaken - (state.acted ? 1 : 0)
-
-/** "with 3 turns to spare", or past the turn limit "2 turns late". @param {number} spare */
-export const spareText = (spare) => spare >= 0 ? `with ${plural(spare, 'turn')} to spare` : `${plural(-spare, 'turn')} late`
+/** Turns short of par if the active player launched now; with the aqua option, negative past par. @param {GameState} state */
+export const turnsToSpare = (state) => parOf(state.options) - state.players[state.current].turnsTaken - (state.acted ? 1 : 0)
 
 /**
- * The active player launches, instead of acting or after it: their game ends, and the turns they
- * did not use score (with the aqua option, turns past TURNS cost as much).
+ * "with 3 turns to spare", or with the aqua option against par: "3 turns short of par", "on par"
+ * or "2 turns past par".
+ * @param {number} spare @param {GameOptions} options
+ */
+export const spareText = (spare, options) => !options.aqua ? `with ${plural(spare, 'turn')} to spare`
+  : spare ? `${plural(Math.abs(spare), 'turn')} ${spare > 0 ? 'short of' : 'past'} par` : 'on par'
+
+/**
+ * The active player launches, instead of acting or after it: their game ends, and each turn short
+ * of par scores (with the aqua option, each turn past par costs as much; see parOf).
  * @param {GameState} state @returns {GameState}
  */
 export function launch(state) {
@@ -531,7 +536,7 @@ export function launch(state) {
   if (next.acted) me.turnsTaken++
   me.launched = true
   me.budgetCut = false
-  next.log.push(`${me.name} launched ${spareText(spare)}`)
+  next.log.push(`${me.name} launched ${spareText(spare, next.options)}`)
   passTurn(next)
   return next
 }
