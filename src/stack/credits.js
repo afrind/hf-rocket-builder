@@ -1,4 +1,4 @@
-// Credits for the High Frontier 4 All cards and rules these pages use. Shared by the stack builder
+// Credits for the High Frontier 4 All cards and rules these pages use. Shared by the stack explorer
 // and Rocket Builder.
 
 import React from 'react'
@@ -7,7 +7,7 @@ const e = React.createElement
 
 /**
  * Where the cards and rocket rules come from: High Frontier 4 All and the community card lists.
- * `what` says what the page is ("The stack builder is an unofficial fan tool."); `children` add the
+ * `what` says what the page is ("The stack explorer is an unofficial fan tool."); `children` add the
  * page's own credits underneath.
  * @param {{what: string, children?: React.ReactNode}} props
  */

@@ -2,7 +2,7 @@
   "name": "hf-rocket-builder",
   "private": true,
   "version": "0.1.0",
-  "description": "A stack builder and the Rocket Builder card game for the patent cards of High Frontier 4 All",
+  "description": "A stack explorer and the Rocket Builder card game for the patent cards of High Frontier 4 All",
   "license": "AGPL-3.0-only",
   "repository": {
     "type": "git",

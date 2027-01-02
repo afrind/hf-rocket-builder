@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Converts the per-deck CSV exports of the "High Frontier 4 All Card List" sheet
 // (https://docs.google.com/spreadsheets/d/1DItaALEldFCHqnehydBHAWEeCI3wNpSu1pEdZ3DSHLM)
-// into src/stack/cards.json for the stack builder.
+// into src/stack/cards.json for the stack explorer.
 //
 // Refresh: export each core tab with
 //   https://docs.google.com/spreadsheets/d/<id>/export?format=csv&gid=<gid>
@@ -235,7 +235,7 @@ const generators = sides('generator', load('generators', 2, {4: '⟛', 5: 'e', 6
   modifier: modifier(r[6], r[7], w), radiator: null, ability: clean(r[15]) || null,
 }))
 
-// Abilities that change what the stack builder computes. Every card's ability text is shown in the
+// Abilities that change what the stack explorer computes. Every card's ability text is shown in the
 // stack whether or not it is listed here.
 const EFFECTS = {
   'Magnetoshell Plasma Parachute': {noIndustrialize: true, aerobrakeSafe: true},

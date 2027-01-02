@@ -1,4 +1,4 @@
-// Stack builder: pick patent cards into a stack, select cards to activate, and see whether
+// Stack explorer: pick patent cards into a stack, select cards to activate, and see whether
 // they are supported and what thrust triangle they give.
 
 import React from 'react'
@@ -378,9 +378,9 @@ function App() {
 
   return e('div', null,
     e('header', {className: 'App-header'},
-      e('h1', null, 'High Frontier 4 All: stack builder'),
+      e('h1', null, 'High Frontier 4 All: stack explorer'),
       e('span', {className: 'muted'}, 'Core patent decks. Check support chains and dry thrust triangles.'),
-      e('a', {href: 'https://nornagon.github.io/hf-mission-planner/'}, 'Mission planner'),
+      e('a', {href: 'https://afrind.github.io/hf-mission-planner/'}, 'Mission planner'),
       e('a', {href: './game.html'}, 'Rocket Builder')),
     e('main', {className: 'App-main'},
       e(DeckPanel, {deck, setDeck, query, setQuery, entries, addSide}),
@@ -390,7 +390,7 @@ function App() {
         clearStack: () => { setEntries([]); setSelected(new Set()) },
       }),
       e(ActivationPanel, {stack, selected, settings, setSettings, analysis, abilities})),
-    e(Credits, {what: 'The stack builder is an unofficial fan tool.'}),
+    e(Credits, {what: 'The stack explorer is an unofficial fan tool.'}),
   )
 }
 

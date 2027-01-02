@@ -1,4 +1,4 @@
-// Unit tests for the stack builder's rules engine. Run with `npm test`.
+// Unit tests for the stack explorer's rules engine. Run with `npm test`.
 // Where possible each test reproduces a worked example from the HF4A core rules.
 
 import {test, describe} from 'node:test'

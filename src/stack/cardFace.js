@@ -1,5 +1,5 @@
 // Card faces: a patent card side drawn with its support, Therm, thrust and stat badges.
-// Shared by the stack builder and Rocket Builder.
+// Shared by the stack explorer and Rocket Builder.
 
 import React from 'react'
 import {SUBTYPE_LABEL, signed} from './rules.js'

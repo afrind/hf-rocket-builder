@@ -613,7 +613,7 @@ function App() {
   const header = e('header', {className: 'App-header'},
     e('h1', null, 'Rocket Builder'),
     e('span', {className: 'muted'}, 'Build the best working rocket, then launch it.'),
-    e('a', {href: './stack.html'}, 'Stack builder'),
+    e('a', {href: './stack.html'}, 'Stack explorer'),
     game && e('button', {onClick: () => { if (window.confirm('Abandon this game and start a new one?')) { setGame(null); setRevealed(false); setBanner([]); setHistory([]) } }}, 'New game'))
 
   if (!game) return e('div', null, header, e(Setup, {onStart: (names, options) => { setGame(newGame(names, Date.now(), options)); setRevealed(names.length === 1) }}),
