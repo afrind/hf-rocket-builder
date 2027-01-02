@@ -729,10 +729,10 @@ describe('scoring', () => {
     // Magma Electrolysis needs AMTEC, which needs a reactor: 2 Therms, and Qu Tube gives only 1.
     const s = rocket('Photon Heliogyro', 'Nuclear Drill', 'Rubbia Thin Film Fission Hohlraum', 'AMTEC Thermoelectric', 'Magma Electrolysis', 'Qu Tube')
     const engine = stackStatus(s, DEFAULT_SETTINGS)
-    assert.deepEqual([engine.get('r3')?.status, engine.get('r4')?.status], ['no', 'no'], 'by J3 both are short of Therms')
+    assert.deepEqual([engine.get('r3')?.status, engine.get('r4')?.status], ['industry', 'industry'], 'by J3 both are short of Therms')
     const game = rocketStatus(s)
-    assert.deepEqual(game.get('r4'), {status: 'ok', reason: 'Needs no cooling: a refinery only industrializes, which ignores Therms (J2d)'})
-    assert.deepEqual(game.get('r3'), {status: 'ok', reason: 'Works for Magma Electrolysis, which needs no cooling (J2d)'})
+    assert.deepEqual(game.get('r4'), {status: 'ok', reason: 'Short of Therms, which industrializing does not need (J2d)'})
+    assert.deepEqual(game.get('r3'), {status: 'ok', reason: 'Operational only while Magma Electrolysis industrializes (J2d)'})
     assert.equal(scoreRocket(s).refinery, 'r4')
   })
 

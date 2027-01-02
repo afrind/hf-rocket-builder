@@ -648,13 +648,40 @@ export function bestChain(rootUid, stack, settings) {
 }
 
 /**
- * Whether each card in the stack can be made Operational with the stack's cards (J3).
+ * Calls `visit` with the members of each support chain for `uid` that can support industry (J2d):
+ * chains with a card that cannot (Magnetoshell), or with a solar card in the Neptune zone (J3a), are
+ * skipped. Stops early when `visit` returns true. Returns the cards that cannot support industry.
+ * @param {string} uid @param {StackCard[]} stack @param {(members: string[]) => boolean|void} visit
+ * @param {boolean} [neptune]
+ */
+export function forEachIndustryChain(uid, stack, visit, neptune = false) {
+  const byUid = new Map(stack.map(sc => [sc.uid, sc]))
+  const banned = new Set()
+  forEachChain(uid, stack, ch => {
+    const cards = ch.members.map(m => /** @type {StackCard} */ (byUid.get(m)).card)
+    const bad = ch.members.filter((m, i) => cards[i].effects.noIndustrialize)
+    for (const m of bad) banned.add(m)
+    return bad.length || (neptune && cards.some(c => c.solar)) ? false : visit(ch.members)
+  }, 2000)
+  return [...banned]
+}
+
+/**
+ * A card's status: operational (J3), operational only while a thruster afterburns, operational only
+ * for industrializing, or not operational.
+ * @typedef {{status: 'ok'|'afterburn'|'industry'|'no', reason: string|null}} CardStatus
+ */
+
+/**
+ * Whether each card in the stack can be made Operational with the stack's cards (J3). A refinery
+ * short only of Therms can still industrialize, which does not need them (J2d, I7g), and so can the
+ * supports it uses: these are 'industry'.
  * @param {StackCard[]} stack @param {Settings} settings
- * @returns {Map<string, {status: 'ok'|'afterburn'|'no', reason: string|null}>}
+ * @returns {Map<string, CardStatus>}
  */
 export function stackStatus(stack, settings) {
   const ctx = context(stack, settings)
-  /** @type {Map<string, {status: 'ok'|'afterburn'|'no', reason: string|null}>} */
+  /** @type {Map<string, CardStatus>} */
   const out = new Map()
   for (const sc of stack) {
     const r = analyzeRoot(sc, stack, ctx, 'status')
@@ -670,6 +697,22 @@ export function stackStatus(stack, settings) {
     const r = analyzeRoot(sc, stack, ctx, 'status', true)
     for (const uid of r.ok && r.chain ? r.chain.members : []) {
       if (out.get(uid)?.status === 'no') out.set(uid, {status: 'afterburn', reason: `Operational only while ${sc.card.name} afterburns`})
+    }
+  }
+  // Of a refinery's chains that can support industry, the one that leaves the fewest cards short.
+  for (const sc of stack.filter(c => c.card.deck === 'refinery' && out.get(c.uid)?.status === 'no')) {
+    /** @type {string[]|null} */
+    let best = null
+    forEachIndustryChain(sc.uid, stack, members => {
+      const short = members.filter(uid => out.get(uid)?.status !== 'ok')
+      if (!best || short.length < best.length) best = short
+      return short.length === 1
+    }, ctx.neptune)
+    for (const uid of best ?? []) {
+      if (out.get(uid)?.status !== 'no') continue
+      out.set(uid, {status: 'industry', reason: uid === sc.uid
+        ? 'Short of Therms, which industrializing does not need (J2d)'
+        : `Operational only while ${sc.card.name} industrializes (J2d)`})
     }
   }
   return out

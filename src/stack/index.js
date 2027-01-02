@@ -112,7 +112,7 @@ function DeckPanel({deck, setDeck, query, setQuery, entries, addSide}) {
 
 /**
  * @param {{stack: StackCard[], selected: Set<string>, settings: Settings, setSettings: (s: Settings) => void,
- *   status: Map<string, {status: 'ok'|'afterburn'|'no', reason: string|null}>,
+ *   status: ReturnType<typeof stackStatus>,
  *   toggleSelect: (uid: string) => void, flip: (uid: string) => void, toggleHeavy: (uid: string) => void,
  *   remove: (uid: string) => void, selectBest: (uid: string) => void, clearSelection: () => void, clearStack: () => void}} props
  */
@@ -143,7 +143,8 @@ function StackPanel({stack, selected, settings, setSettings, status, toggleSelec
             e(CardFace, {card: sc.card, heavy: sc.heavy, showOtherOrientation: false})),
           e('div', {className: 'Stack-controls'},
             st && e('span', {className: `Status Status--${st.status}`},
-              st.status === 'ok' ? '✓ operational' : st.status === 'afterburn' ? '🔥 only while afterburning' : '✗ not operational'),
+              st.status === 'ok' ? '✓ operational' : st.status === 'afterburn' ? '🔥 only while afterburning'
+                : st.status === 'industry' ? '🏭 only for industrializing' : '✗ not operational'),
             e('span', {style: {flex: 1}}),
             canActivate && e('button', {onClick: () => selectBest(sc.uid), title: 'Select this card and its best support chain'}, '⚡ best chain'),
             sc.card.radiator && e('button', {className: 'Rotate', onClick: () => toggleHeavy(sc.uid), title: `Rotate to the ${sc.heavy ? 'light' : 'heavy'} side`},

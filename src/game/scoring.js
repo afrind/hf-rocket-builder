@@ -6,7 +6,7 @@
 // need Therms (J2d, J4b), so it works without cooling (see rocketStatus). Scoring tries every thruster,
 // robonaut and refinery combination in the stack and keeps the best.
 
-import {DEFAULT_SETTINGS, bestChain, stackStatus, dryMass, forEachChain, cardRadHard, cardMass, prospecting, plural} from '../stack/rules.js'
+import {DEFAULT_SETTINGS, bestChain, stackStatus, dryMass, forEachIndustryChain, cardRadHard, cardMass, prospecting, plural} from '../stack/rules.js'
 import {POSITIONS, MAX_WET_MASS, positionOfDryMass, stripDryMass} from '../stack/fuelStrip.js'
 
 /** @typedef {import('../stack/rules.js').StackCard} StackCard */
@@ -167,49 +167,16 @@ function rankRobonauts(robonauts, stack, settings) {
 }
 
 /**
- * Calls `visit` with the members of each support chain for `uid` that can support industry: chains
- * with a card that cannot (Magnetoshell) are skipped (J2d). Stops early when `visit` returns true.
- * Returns the cards that kept chains out.
- * @param {string} uid @param {StackCard[]} stack @param {(members: string[]) => boolean|void} visit
- */
-function forEachIndustryChain(uid, stack, visit) {
-  const byUid = new Map(stack.map(sc => [sc.uid, sc]))
-  const banned = new Set()
-  forEachChain(uid, stack, ch => {
-    const bad = ch.members.filter(m => byUid.get(m)?.card.effects.noIndustrialize)
-    for (const m of bad) banned.add(m)
-    return bad.length ? false : visit(ch.members)
-  }, 2000)
-  return [...banned]
-}
-
-/**
- * Each card's status in Rocket Builder: the rules engine's (J3), except for refineries. A refinery
- * is only used here to industrialize, which does not need Therms (J2d, J4b), so a refinery whose
- * supports are all in the stack works without cooling, and so do the supports it uses. Thrusters,
- * robonauts (which prospect, J4b) and card abilities still need their Therms. Pass the engine's
- * `stackStatus` for the stack if it is already worked out.
+ * Each card's status in Rocket Builder: the rules engine's (J3), except that a refinery that can
+ * only industrialize, and the supports it uses for that, work. A refinery is only used here to
+ * industrialize, which does not need Therms (J2d, J4b). Thrusters, robonauts (which prospect, J4b)
+ * and card abilities still need their Therms. Pass the engine's `stackStatus` for the stack if it is
+ * already worked out.
  * @param {StackCard[]} stack @param {Settings} [settings] @param {ReturnType<typeof stackStatus>} [engineStatus]
+ * @returns {ReturnType<typeof stackStatus>}
  */
 export function rocketStatus(stack, settings = DEFAULT_SETTINGS, engineStatus = stackStatus(stack, settings)) {
-  const status = new Map(engineStatus)
-  const works = (/** @type {string} */ uid) => status.get(uid)?.status === 'ok'
-  for (const ref of stack.filter(sc => sc.card.deck === 'refinery' && !works(sc.uid))) {
-    // Of the chains that can support industry, the one that leaves the fewest cards short.
-    /** @type {string[]|null} */
-    let best = null
-    forEachIndustryChain(ref.uid, stack, members => {
-      const short = members.filter(uid => !works(uid))
-      if (!best || short.length < best.length) best = short
-      return short.length === 1
-    })
-    for (const uid of best ?? []) {
-      status.set(uid, {status: 'ok', reason: uid === ref.uid
-        ? 'Needs no cooling: a refinery only industrializes, which ignores Therms (J2d)'
-        : `Works for ${ref.card.name}, which needs no cooling (J2d)`})
-    }
-  }
-  return status
+  return new Map([...engineStatus].map(([uid, st]) => [uid, st.status === 'industry' ? {...st, status: 'ok'} : st]))
 }
 
 /** @template {{max: number, points: number}} T @param {T[]} table @param {number} value @returns {T} */

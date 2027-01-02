@@ -235,6 +235,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .Status { font-size: 12px; font-weight: 600; }
 .Status--ok { color: var(--good); }
 .Status--afterburn { color: var(--warn); }
+.Status--industry { color: var(--good); }
 .Status--no { color: var(--bad); }
 .Status-reason { font-size: 12px; color: var(--muted); }
 

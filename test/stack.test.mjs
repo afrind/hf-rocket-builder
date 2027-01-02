@@ -316,6 +316,20 @@ describe('review regressions', () => {
     assert.match(st?.reason ?? '', /Monoatomic Plug Nozzle afterburns/)
   })
 
+  test('J2d: a refinery short only of Therms can industrialize, and so can the supports it uses', () => {
+    // Brayton Turbine and Metallic Hydrogen need 4 Therms, and the stack has no radiator.
+    const s = stack('Atomic Layer Deposition', 'Brayton Turbine', 'Metallic Hydrogen')
+    const st = stackStatus(s, DEFAULT_SETTINGS)
+    assert.deepEqual(s.map(sc => st.get(sc.uid)?.status), ['industry', 'industry', 'industry'])
+    assert.match(st.get(uid(s, 'Metallic Hydrogen'))?.reason ?? '', /while Atomic Layer Deposition industrializes/)
+  })
+
+  test('J3a: industrializing does not excuse a solar support in the Neptune zone', () => {
+    const s = stack('Atomic Layer Deposition', 'Solar Stirling')
+    assert.equal(stackStatus(s, DEFAULT_SETTINGS).get(uid(s, 'Atomic Layer Deposition'))?.status, 'industry')
+    assert.equal(stackStatus(s, {...DEFAULT_SETTINGS, zone: 'neptune'}).get(uid(s, 'Atomic Layer Deposition'))?.status, 'no')
+  })
+
   test('over 23 dry mass is not ok', () => {
     assert.equal(analyzeAll(stack('Hall Effect', 'Cascade Photovoltaic'), 'Hall Effect', {cargoFTs: 20}).ok, false)
   })
