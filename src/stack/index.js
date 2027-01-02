@@ -7,11 +7,11 @@ import './stack.css'
 import cardData from './cards.json'
 import {
   ZONES, DEFAULT_SETTINGS, analyzeSelection, bestChain, stackStatus, stackAbilities,
-  prospecting, dryMass, radiatorSupply,
+  prospecting, dryMass, radiatorSupply, signed,
 } from './rules.js'
 import {MAX_DRY_MASS} from './fuelStrip.js'
 import {Icon} from './icons.js'
-import {CardFace, FaceStats, TriangleBadge, fracText, signed, subtypeTitle} from './cardFace.js'
+import {CardFace, FaceStats, StatusBadge, TriangleBadge, fracText, subtypeTitle} from './cardFace.js'
 import {Credits} from './credits.js'
 
 const e = React.createElement
@@ -142,9 +142,7 @@ function StackPanel({stack, selected, settings, setSettings, status, toggleSelec
           e('div', {className: 'Clickable', onClick: () => toggleSelect(sc.uid), title: 'Select or unselect for activation'},
             e(CardFace, {card: sc.card, heavy: sc.heavy, showOtherOrientation: false})),
           e('div', {className: 'Stack-controls'},
-            st && e('span', {className: `Status Status--${st.status}`},
-              st.status === 'ok' ? '✓ operational' : st.status === 'afterburn' ? '🔥 only while afterburning'
-                : st.status === 'industry' ? '🏭 only for industrializing' : '✗ not operational'),
+            st && e(StatusBadge, {status: st.status}),
             e('span', {style: {flex: 1}}),
             canActivate && e('button', {onClick: () => selectBest(sc.uid), title: 'Select this card and its best support chain'}, '⚡ best chain'),
             sc.card.radiator && e('button', {className: 'Rotate', onClick: () => toggleHeavy(sc.uid), title: `Rotate to the ${sc.heavy ? 'light' : 'heavy'} side`},
@@ -226,6 +224,8 @@ function RootResultView({result, stack, settings, sections}) {
   const radHardNames = result.radHardCards.map(name)
   const links = result.chain?.links ?? []
   const radHardTitle = result.radHardCards.map(uid => byUid.get(uid)?.card.radiator ? `${name(uid)}, whose Therms it needs` : name(uid)).join('; ')
+  const immune = result.radHardImmune.map(name)
+  const immuneNote = immune.length ? `. ${immune.join(', ')} ${immune.length === 1 ? 'is' : 'are'} immune to flare and belt rolls` : ''
   return e('div', {className: 'Result'},
     e('div', {className: 'Result-head'},
       e('span', {className: 'Result-name'}, root.card.name),
@@ -240,7 +240,9 @@ function RootResultView({result, stack, settings, sections}) {
         label: 'Therms', value: therms.needed, sub: `of ${therms.radiators}${therms.afterburn ? ' + 1 afterburn' : ''}`,
         className: thermsShort ? 'Tile--bad' : '', title: `Needs ${therms.needed}; the stack's radiators give ${therms.radiators}${therms.afterburn ? ', plus 1 from afterburning' : ''}`,
       }),
-      result.radHard !== null && e(Tile, {label: 'Rad-hard', value: result.radHard, sub: radHardNames.join(', '), title: `Lowest rad-hard in the activation: ${radHardTitle}`}),
+      result.radHard !== null ? e(Tile, {label: 'Rad-hard', value: result.radHard, sub: radHardNames.join(', '),
+        title: `Lowest rad-hard in the activation that a flare or belt roll can hit: ${radHardTitle}${immuneNote}`})
+        : immune.length > 0 && e(Tile, {label: 'Rad-hard', value: '–', sub: 'immune', title: `Immune to flare and belt rolls: ${immune.join(', ')}`}),
       tri && e(Tile, {
         label: 'Lands', value: tri.maxLandingSize === null ? '–' : `≤${tri.maxLandingSize}`, sub: tri.maxLandingSize === null ? 'coast only' : 'max size',
         title: 'Powered landing or liftoff needs net thrust greater than the site size (H6a)',

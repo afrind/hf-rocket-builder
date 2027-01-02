@@ -55,7 +55,7 @@ import {weightClassAt, stripDryMass, MAX_DRY_MASS, wetSteps} from './fuelStrip.j
  *   rootUid: string, ok: boolean, needsAfterburn: boolean, problems: string[], notes: string[],
  *   chain: Chain|null, relevant: string[],
  *   therms: {needed: number, radiators: number, afterburn: number},
- *   radHard: number|null, radHardCards: string[], industrializeOk: boolean|null,
+ *   radHard: number|null, radHardCards: string[], radHardImmune: string[], industrializeOk: boolean|null,
  *   triangle: TriangleResult|null
  * }} RootResult
  */
@@ -122,6 +122,25 @@ const names = (cards) => cards.map(sc => sc.card.name).join(', ')
 
 /** "1 Therm", "2 Therms". @param {number} n @param {string} word */
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
+
+/** "+2", "+0" or "−1", with a true minus sign. @param {number} n */
+export const signed = (n) => n < 0 ? `−${-n}` : `+${n}`
+
+/** Whether a card can be in a chain that industrializes (J2d): not Magnetoshell, nor solar at Neptune (J3a). @param {Card} card @param {boolean} neptune */
+const supportsIndustry = (card, neptune) => !card.effects.noIndustrialize && !(neptune && card.solar)
+
+/**
+ * The lowest rad-hard among `cards` that a belt or flare roll can hit (H10), and the cards that have
+ * it. Cards immune to those rolls (the sails, beltImmune) are left out, and listed in `immune`;
+ * `radHard` is null when every card is immune.
+ * @param {StackCard[]} cards
+ * @returns {{radHard: number|null, lowest: StackCard[], immune: StackCard[]}}
+ */
+export function beltRadHard(cards) {
+  const exposed = cards.filter(sc => !sc.card.effects.beltImmune)
+  const radHard = exposed.length ? Math.min(...exposed.map(cardRadHard)) : null
+  return {radHard, lowest: exposed.filter(sc => cardRadHard(sc) === radHard), immune: cards.filter(sc => sc.card.effects.beltImmune)}
+}
 
 /** "an e generator", "a ⟛ generator", "an X or 💣 reactor". @param {string} what */
 const article = (what) => /^[eX]/.test(what) ? `an ${what}` : `a ${what}`
@@ -466,19 +485,19 @@ function evaluate(root, chain, ctx, afterburn) {
   const needsAfterburn = thermShort && !otherProblem && canAfterburn && !afterburn && needed <= supply + 1
   if (needsAfterburn) problems[thermProblem] += '. Afterburning gives the missing Therm (J4d)'
 
-  const {radHard, radHardCards} = activationRadHard(members, needed - afterburnTherm, ctx)
   return {
     rootUid: root.uid, ok: problems.length === 0, needsAfterburn, problems, notes, chain, relevant,
     therms: {needed, radiators: supply, afterburn: afterburnTherm},
-    radHard, radHardCards, industrializeOk: null, triangle,
+    ...activationRadHard(members, needed - afterburnTherm, ctx), industrializeOk: null, triangle,
   }
 }
 
 /**
- * The rad-hard of an activation: the weakest card it cannot do without. That is every chain card, plus
- * the radiators its Therms come from, taking the most rad-hard radiators first. Afterburn Therms
- * cannot be lost, so they are left out.
+ * The rad-hard of an activation: the weakest card it cannot do without that a belt or flare roll can
+ * hit (see beltRadHard). That is every chain card, plus the radiators its Therms come from, taking
+ * the most rad-hard radiators first. Afterburn Therms cannot be lost, so they are left out.
  * @param {StackCard[]} members @param {number} radiatorThermsNeeded @param {Context} ctx
+ * @returns {Pick<RootResult, 'radHard'|'radHardCards'|'radHardImmune'>}
  */
 function activationRadHard(members, radiatorThermsNeeded, ctx) {
   const needed = [...members]
@@ -491,8 +510,8 @@ function activationRadHard(members, radiatorThermsNeeded, ctx) {
       sum += radiatorTherms(sc)
     }
   }
-  const radHard = Math.min(...needed.map(cardRadHard))
-  return {radHard, radHardCards: needed.filter(sc => cardRadHard(sc) === radHard).map(sc => sc.uid)}
+  const {radHard, lowest, immune} = beltRadHard(needed)
+  return {radHard, radHardCards: lowest.map(sc => sc.uid), radHardImmune: immune.map(sc => sc.uid)}
 }
 
 /**
@@ -545,7 +564,7 @@ function radiatorResult(root, ctx) {
     rootUid: root.uid, ok, needsAfterburn: false, problems,
     notes: [`Gives ${plural(radiatorTherms(root), 'Therm')} in its ${root.heavy ? 'heavy' : 'light'} orientation`],
     chain: null, relevant: [], therms: {needed: 0, radiators: ctx.radiators.supply, afterburn: 0},
-    radHard: cardRadHard(root), radHardCards: [root.uid], industrializeOk: null, triangle: null,
+    ...activationRadHard([root], 0, ctx), industrializeOk: null, triangle: null,
   }
 }
 
@@ -566,10 +585,7 @@ function analyzeRoot(root, pool, ctx, mode, afterburn = mode === 'status' ? fals
     if (!best || compareResults(r, best, mode) < 0) best = r
     // Industrializing ignores Therms (J2d) but not missing supports, Magnetoshell, or solar at Neptune.
     if (industrial && !industryOk) {
-      industryOk = ch.members.every(uid => {
-        const c = /** @type {StackCard} */ (ctx.byUid.get(uid)).card
-        return !c.effects.noIndustrialize && !(ctx.neptune && c.solar)
-      })
+      industryOk = ch.members.every(uid => supportsIndustry(/** @type {StackCard} */ (ctx.byUid.get(uid)).card, ctx.neptune))
     }
     return mode === 'status' && r.ok
   })
@@ -577,7 +593,7 @@ function analyzeRoot(root, pool, ctx, mode, afterburn = mode === 'status' ? fals
     return {
       rootUid: root.uid, ok: false, needsAfterburn: false, problems: diagnose(root.uid, pool, ctx.stack), notes: [],
       chain: null, relevant: [], therms: {needed: 0, radiators: ctx.radiators.supply, afterburn: 0},
-      radHard: null, radHardCards: [], industrializeOk: industrial ? false : null, triangle: null,
+      radHard: null, radHardCards: [], radHardImmune: [], industrializeOk: industrial ? false : null, triangle: null,
     }
   }
   const result = /** @type {RootResult} */ (best)
@@ -648,21 +664,20 @@ export function bestChain(rootUid, stack, settings) {
 }
 
 /**
- * Calls `visit` with the members of each support chain for `uid` that can support industry (J2d):
- * chains with a card that cannot (Magnetoshell), or with a solar card in the Neptune zone (J3a), are
- * skipped. Stops early when `visit` returns true. Returns the cards that cannot support industry.
+ * Calls `visit` with the members of each support chain for `uid` that can support industry (see
+ * supportsIndustry); the others are skipped. Stops early when `visit` returns true, or after `limit`
+ * chains. Returns the cards that cannot support industry anywhere (Magnetoshell).
  * @param {string} uid @param {StackCard[]} stack @param {(members: string[]) => boolean|void} visit
- * @param {boolean} [neptune]
+ * @param {{neptune?: boolean, limit?: number}} [options]
  */
-export function forEachIndustryChain(uid, stack, visit, neptune = false) {
+export function forEachIndustryChain(uid, stack, visit, {neptune = false, limit = CHAIN_LIMIT} = {}) {
   const byUid = new Map(stack.map(sc => [sc.uid, sc]))
   const banned = new Set()
   forEachChain(uid, stack, ch => {
     const cards = ch.members.map(m => /** @type {StackCard} */ (byUid.get(m)).card)
-    const bad = ch.members.filter((m, i) => cards[i].effects.noIndustrialize)
-    for (const m of bad) banned.add(m)
-    return bad.length || (neptune && cards.some(c => c.solar)) ? false : visit(ch.members)
-  }, 2000)
+    ch.members.forEach((m, i) => { if (cards[i].effects.noIndustrialize) banned.add(m) })
+    return cards.every(c => supportsIndustry(c, neptune)) ? visit(ch.members) : false
+  }, limit)
   return [...banned]
 }
 
@@ -707,7 +722,7 @@ export function stackStatus(stack, settings) {
       const short = members.filter(uid => out.get(uid)?.status !== 'ok')
       if (!best || short.length < best.length) best = short
       return short.length === 1
-    }, ctx.neptune)
+    }, {neptune: ctx.neptune})
     for (const uid of best ?? []) {
       if (out.get(uid)?.status !== 'no') continue
       out.set(uid, {status: 'industry', reason: uid === sc.uid

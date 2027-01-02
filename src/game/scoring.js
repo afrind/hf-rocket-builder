@@ -6,7 +6,7 @@
 // need Therms (J2d, J4b), so it works without cooling (see rocketStatus). Scoring tries every thruster,
 // robonaut and refinery combination in the stack and keeps the best.
 
-import {DEFAULT_SETTINGS, bestChain, stackStatus, dryMass, forEachIndustryChain, cardRadHard, cardMass, prospecting, plural} from '../stack/rules.js'
+import {DEFAULT_SETTINGS, bestChain, stackStatus, dryMass, forEachIndustryChain, beltRadHard, cardMass, prospecting, plural, signed} from '../stack/rules.js'
 import {POSITIONS, MAX_WET_MASS, positionOfDryMass, stripDryMass} from '../stack/fuelStrip.js'
 
 /** @typedef {import('../stack/rules.js').StackCard} StackCard */
@@ -139,9 +139,6 @@ export const fuelingRate = ({aqua, sales}) => aqua && sales ? SCORING.fuelingPer
 /** Turns to fill `tanks` at `rate` tanks a turn, rounded up. @param {number} tanks @param {number} rate */
 export const fuelingTurns = (tanks, rate) => Math.max(0, Math.ceil(tanks / rate - 1e-9))
 
-/** @param {number} n */
-const signed = (n) => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '+0'
-
 /** "net 3: base 4, Rubbia Thin Film Fission Hohlraum +0, Transport −1". @param {import('../stack/rules.js').TriangleResult} tri */
 const thrustDetail = (tri) => `net ${tri.net}: ` + tri.lines.map((l, i) =>
   i === 0 ? `base ${l.value}` : `${l.label.replace(/ weight class \(dry mass .*\)$/, '')} ${signed(l.value)}`).join(', ')
@@ -250,7 +247,7 @@ export function fliesAfterIndustrializing(stack, thrusterUid, robonautUid, refin
     const banned = forEachIndustryChain(uid, stack, members => {
       const removed = members.filter(m => m !== uid && !byUid.get(m)?.card.radiator).sort()
       sets.set(removed.join(' '), removed)
-    })
+    }, {limit: 2000})
     const overlap = (/** @type {string[]} */ s) => s.filter(u => thrusterChain.has(u)).length
     return {sets: [...sets.values()].sort((a, b) => overlap(a) - overlap(b)), banned}
   }
@@ -339,10 +336,10 @@ export function scoreRocket(stack, {turnsUnused = 0, aqua = 0, options = {}} = {
 
   // A belt roll (H10) is 1d6 minus net thrust, against every card's rad-hardness, except cards
   // immune to belt rolls. A valid rocket always has exposed cards: its robonaut and refinery.
-  const exposed = stack.filter(sc => !sc.card.effects.beltImmune)
-  const minRadHard = Math.min(...exposed.map(cardRadHard))
-  const leastHard = exposed.filter(sc => cardRadHard(sc) === minRadHard).map(sc => sc.card.name)
-  const immune = stack.filter(sc => sc.card.effects.beltImmune).map(sc => sc.card.name)
+  const belt = beltRadHard(stack)
+  const minRadHard = /** @type {number} */ (belt.radHard)
+  const leastHard = belt.lowest.map(sc => sc.card.name)
+  const immune = belt.immune.map(sc => sc.card.name)
   const immuneNote = immune.length ? `; ${listNames(immune)} ${immune.length === 1 ? 'is' : 'are'} immune to belt rolls` : ''
   const neptune = stackStatus(stack, {...settings, zone: 'neptune'})
   const parachute = stack.find(sc => sc.card.effects.aerobrakeSafe && ok(sc))

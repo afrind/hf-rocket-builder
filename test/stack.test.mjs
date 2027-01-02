@@ -9,7 +9,7 @@ import {POSITIONS, weightClassAt, stepsBetween, fuelBands} from '../src/stack/fu
 import {parseFrac, mul, fracToString} from '../src/stack/fraction.js'
 import {
   DEFAULT_SETTINGS, analyzeSelection, bestChain, dryMass, enumerateChains, forEachChain, prospecting,
-  radiatorSupply, stackAbilities, stackStatus,
+  radiatorSupply, stackAbilities, stackStatus, signed, beltRadHard,
 } from '../src/stack/rules.js'
 
 /** @typedef {import('../src/stack/rules.js').Card} Card */
@@ -328,6 +328,19 @@ describe('review regressions', () => {
     const s = stack('Atomic Layer Deposition', 'Solar Stirling')
     assert.equal(stackStatus(s, DEFAULT_SETTINGS).get(uid(s, 'Atomic Layer Deposition'))?.status, 'industry')
     assert.equal(stackStatus(s, {...DEFAULT_SETTINGS, zone: 'neptune'}).get(uid(s, 'Atomic Layer Deposition'))?.status, 'no')
+  })
+
+  test('H10: sails are immune to flare and belt rolls, so rad-hard leaves them out', () => {
+    const alone = bestChain('c0', stack('Photon Kite Sail'), DEFAULT_SETTINGS)
+    assert.deepEqual([alone?.radHard, alone?.radHardCards, alone?.radHardImmune], [null, [], ['c0']])
+    // Photon Kite Sail (rad-hard 0) is immune; Cascade Photovoltaic (rad-hard 1) is not.
+    const belt = beltRadHard(stack('Hall Effect', 'Cascade Photovoltaic', 'Photon Kite Sail'))
+    assert.deepEqual([belt.radHard, belt.lowest.map(sc => sc.card.name), belt.immune.map(sc => sc.card.name)],
+      [1, ['Cascade Photovoltaic'], ['Photon Kite Sail']])
+  })
+
+  test('signed numbers use a true minus sign', () => {
+    assert.deepEqual([2, 0, -3].map(signed), ['+2', '+0', '−3'])
   })
 
   test('over 23 dry mass is not ok', () => {

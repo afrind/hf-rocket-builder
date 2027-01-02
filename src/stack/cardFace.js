@@ -2,7 +2,7 @@
 // Shared by the stack builder and Rocket Builder.
 
 import React from 'react'
-import {SUBTYPE_LABEL} from './rules.js'
+import {SUBTYPE_LABEL, signed} from './rules.js'
 import {Icon} from './icons.js'
 
 const e = React.createElement
@@ -62,8 +62,11 @@ const FRACTIONS = {'1/2': '½', '1/3': '⅓', '1/4': '¼', '1/10': '⅒'}
 export const fracText = (f) => FRACTIONS[f] ?? f
 
 
-/** @param {number} n */
-export const signed = (n) => n > 0 ? `+${n}` : String(n)
+/** @type {Record<import('./rules.js').CardStatus['status'], string>} */
+const STATUS_TEXT = {ok: '✓ operational', afterburn: '🔥 only while afterburning', industry: '🏭 only for industrializing', no: '✗ not operational'}
+
+/** A card's status in its stack (see stackStatus). @param {{status: import('./rules.js').CardStatus['status']}} props */
+export const StatusBadge = ({status}) => e('span', {className: `Status Status--${status}`}, STATUS_TEXT[status])
 
 /**
  * A thruster's printed triangle as a chip: thrust, then fuel per burn, coloured by fuel (blue water,

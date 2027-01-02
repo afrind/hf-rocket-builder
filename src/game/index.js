@@ -6,8 +6,8 @@ import React from 'react'
 import ReactDOM from 'react-dom'
 import '../stack/stack.css'
 import './game.css'
-import {plural, ZONES, DEFAULT_SETTINGS} from '../stack/rules.js'
-import {CardFace, TriangleBadge, SupportBadge, ThermBadge, Stat, ThrustChip, ModChip, Trait} from '../stack/cardFace.js'
+import {plural, signed, ZONES, DEFAULT_SETTINGS} from '../stack/rules.js'
+import {CardFace, StatusBadge, TriangleBadge, SupportBadge, ThermBadge, Stat, ThrustChip, ModChip, Trait} from '../stack/cardFace.js'
 import {Credits} from '../stack/credits.js'
 import {WEIGHT_CLASSES} from '../stack/fuelStrip.js'
 import {Icon} from '../stack/icons.js'
@@ -66,8 +66,8 @@ function loadGame() {
 /** A turn's number, "3 of 12", or with the aqua option and its open-ended game just "14". @param {GameState} game @param {number} turn */
 const turnNumber = (game, turn) => game.options.aqua ? `${turn}` : `${turn} of ${TURNS}`
 
-/** "+2", "0" or "−1", with a true minus sign. @param {number} n */
-const pointsText = (n) => n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0'
+/** Points: "+2", "0" or "−1". @param {number} n */
+const pointsText = (n) => n ? signed(n) : '0'
 
 /** @param {GameState} game @param {Player} p */
 const scoreOf = (game, p) => scoreRocket(stackCards(p), {turnsUnused: turnsUnused(game, p), aqua: p.aqua, options: game.options})
@@ -524,7 +524,7 @@ function Turn({game, act, undo, score, parts}) {
             return e('div', {key: sc.uid, className: 'Stack-item'},
               e(CardFace, {card: sc.card, heavy: sc.heavy}),
               e('div', {className: 'Stack-controls'},
-                st && e('span', {className: `Status Status--${st.status}`}, st.status === 'ok' ? '✓ operational' : st.status === 'afterburn' ? '🔥 only while afterburning' : '✗ not operational'),
+                st && e(StatusBadge, {status: st.status}),
                 roles[sc.uid] && e('span', {className: 'Role'}, roles[sc.uid]),
                 e('span', {style: {flex: 1}}),
                 e('button', {
