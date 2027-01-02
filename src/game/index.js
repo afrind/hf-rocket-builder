@@ -3,7 +3,7 @@
 // are ready). Rules are in game.js, points in scoring.js.
 
 import React from 'react'
-import ReactDOM from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import '../stack/stack.css'
 import './game.css'
 import {plural, signed, ZONES, DEFAULT_SETTINGS} from '../stack/rules.js'
@@ -643,4 +643,4 @@ function App() {
         e('ol', {reversed: true}, game.log.slice(-8).reverse().map((line, i) => e('li', {key: i}, line))))))
 }
 
-ReactDOM.render(e(App), document.getElementById('main'))
+createRoot(/** @type {HTMLElement} */ (document.getElementById('main'))).render(e(App))

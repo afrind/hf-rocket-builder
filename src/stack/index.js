@@ -2,7 +2,7 @@
 // they are supported and what thrust triangle they give.
 
 import React from 'react'
-import ReactDOM from 'react-dom'
+import {createRoot} from 'react-dom/client'
 import './stack.css'
 import cardData from './cards.json'
 import {
@@ -394,4 +394,4 @@ function App() {
   )
 }
 
-ReactDOM.render(e(App), document.getElementById('main'))
+createRoot(/** @type {HTMLElement} */ (document.getElementById('main'))).render(e(App))
