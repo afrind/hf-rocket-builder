@@ -93,6 +93,19 @@ export const SCORING = {
 }
 
 /**
+ * The score lines by group, in the order the score card and the Scoring rules show them.
+ * @type {{name: string, labels: string[]}[]}
+ */
+export const SCORE_GROUPS = [
+  {name: 'Flight', labels: ['Dry mass', 'Net thrust', 'Fuel use', 'Dirt fuel', 'Outer-planet ready', 'Solar sail']},
+  {name: 'Timing', labels: ['Fueling', 'Early launch', 'Late launch']},
+  {name: 'Prospecting', labels: ['Robonaut ISRU', 'Raygun or buggy']},
+  {name: 'Industrializing', labels: ['Same spectral type', 'Flies after industrializing']},
+  {name: 'Hazards', labels: ['Rad-hard', 'Parachute']},
+]
+const LINE_ORDER = SCORE_GROUPS.flatMap(g => g.labels)
+
+/**
  * One line of a score. A missed bonus has `missed` set, scores 0, and says in `possible` what it
  * would have been worth and in `detail` why it was missed.
  * @typedef {{label: string, points: number, detail: string, missed?: boolean, possible?: number}} ScoreLine
@@ -370,8 +383,8 @@ export function scoreRocket(stack, {turnsUnused = 0, aqua = 0, options = {}} = {
         const lines = [
           {label: 'Dry mass', points: massBand.points, detail: `${dm.raw} (${massBand.label})`},
           ...fuelLines,
-          {label: 'Thrust', points: thrustPoints(tri.net), detail: thrustDetail(tri)},
-          {label: 'Prospecting', points: SCORING.prospectingBase - isru, detail: `${rob.card.name}, ISRU ${isru}`},
+          {label: 'Net thrust', points: thrustPoints(tri.net), detail: thrustDetail(tri)},
+          {label: 'Robonaut ISRU', points: SCORING.prospectingBase - isru, detail: `${rob.card.name}, ISRU ${isru}`},
         ]
         /** A bonus, listed whether earned or missed, so players can see what they are missing and why. */
         const bonus = (/** @type {boolean} */ earned, /** @type {string} */ label, /** @type {number} */ points,
@@ -408,7 +421,9 @@ export function scoreRocket(stack, {turnsUnused = 0, aqua = 0, options = {}} = {
       }
     }
   }
-  return /** @type {RocketScore} */ (best)
+  const score = /** @type {RocketScore} */ (best)
+  score.lines.sort((a, b) => LINE_ORDER.indexOf(a.label) - LINE_ORDER.indexOf(b.label))
+  return score
 }
 
 /**

@@ -17,7 +17,7 @@ import {
   AQUA_START, AQUA_SALE, aquaIncome, takeCost, income, sell, fullHandChoices, affordsSupports, supportDecks, cycleRound, spareText, boostProblem,
   EVENT_ROUNDS, INSPIRATION_CHANCE, BUDGET_CUTS_ROUNDS, BUDGET_CUTS_CHANCE, PAD_EXPLOSION_CHANCE,
 } from './game.js'
-import {scoreRocket, rocketParts, rocketStatus, fuelingRate, SCORING, TURNS, AQUA_PAR, BURNS} from './scoring.js'
+import {scoreRocket, rocketParts, rocketStatus, fuelingRate, SCORING, SCORE_GROUPS, TURNS, AQUA_PAR, BURNS} from './scoring.js'
 
 const e = React.createElement
 
@@ -230,34 +230,45 @@ function Rules({options}) {
     lead('Rad-hard.', 'In the full game, crossing a radiation belt rolls a die minus net thrust, and each card with lower rad-hard is lost. Here it is a bonus instead: if every card\'s rad-hard is at least 6 − net thrust, the rocket would always get through.'))
 
   const lastUse = s.fuelUse[s.fuelUse.length - 1].max
+  /** Each score line's rule and points, by its label on the score card; shown in SCORE_GROUPS order. @type {Record<string, [React.ReactNode, React.ReactNode]>} */
+  const scoringRules = {
+    'Dry mass': ['Dry mass', miniTable([
+      {cells: s.dryMass.map(b => b.label), kind: 'label'},
+      {cells: ranges(s.dryMass, 0)},
+      {cells: s.dryMass.map(b => pointsText(b.points)), kind: 'points'},
+    ])],
+    'Net thrust': ['Net thrust', miniTable([
+      {cells: ranges(s.thrust, 1)},
+      {cells: s.thrust.map(b => pointsText(b.points)), kind: 'points'},
+    ])],
+    'Fuel use': ['Fuel use: the thruster\'s fuel number a burn, rounded up', miniTable([
+      {cells: [...s.fuelUse.map((b, i) => i === 0 ? `0–${b.max}` : `${b.max}`), `${lastUse + 1}+`]},
+      {cells: [...s.fuelUse.map(b => pointsText(b.points)), `−${s.fuelUsePenalty} per step`], kind: 'points'},
+    ])],
+    'Dirt fuel': ['Dirt fuel: the thruster burns dirt', `+${s.dirtFuel}`],
+    'Outer-planet ready': ['Outer-planet ready: the thruster works at Neptune, so it is not solar-powered', `+${s.outerPlanets}`],
+    'Solar sail': ['Solar sail: one in the stack', `+${s.sail}`],
+    'Fueling': [`Fueling: the tanks for ${BURNS} burns${aqua ? ', less the aqua left at launch,' : ''} fill at ${fuelingRate(options)} a turn after you launch`,
+      `−${s.earlyLaunchPerTurn} per turn, rounded up`],
+    'Early launch': aqua
+      ? [`Early or late launch: each turn short of par ${AQUA_PAR}, or past it`, `+${s.earlyLaunchPerTurn} or −${s.earlyLaunchPerTurn} per turn`]
+      : [`Early launch: each of the ${TURNS} turns left unused`, `+${s.earlyLaunchPerTurn} per turn`],
+    'Robonaut ISRU': ['Robonaut ISRU, after smelters', `${s.prospectingBase} − ISRU`],
+    'Raygun or buggy': ['Raygun or buggy: the robonaut is not a missile', `+${s.raygunOrBuggy}`],
+    'Same spectral type': ['Same spectral type: the robonaut and refinery share one', `+${s.spectral}`],
+    'Flies after industrializing': ['Flies after industrializing: a thruster still works once the robonaut, refinery and their generators and reactors stay behind', `+${s.industrialize}`],
+    'Rad-hard': ['Rad-hard: every card\'s rad-hard ≥ 6 − net thrust; sails are immune to belt rolls and do not count', `+${s.radHard}`],
+    'Parachute': ['Parachute: an operational card that makes aerobrakes safe', `+${s.parachute}`],
+  }
   const scoring = e(React.Fragment, null,
     e('p', null, 'Your rocket scores only with an operational thruster that can move, robonaut and refinery. A robonaut with a thrust triangle can be the thruster too.'),
     e('table', {className: 'Lines Rules-scoring'}, e('tbody', null,
-      e('tr', null, e('td', null, 'Dry mass'), e('td', null, miniTable([
-        {cells: s.dryMass.map(b => b.label), kind: 'label'},
-        {cells: ranges(s.dryMass, 0)},
-        {cells: s.dryMass.map(b => pointsText(b.points)), kind: 'points'},
+      SCORE_GROUPS.flatMap(g => [
+        e('tr', {key: g.name, className: 'head'}, e('td', {colSpan: 2}, g.name)),
+        // Late launch shares the Early launch row.
+        ...g.labels.filter(l => scoringRules[l]).map(l => e('tr', {key: l}, e('td', null, scoringRules[l][0]), e('td', null, scoringRules[l][1]))),
       ]))),
-      e('tr', null, e('td', null, 'Fuel use: the thruster\'s fuel number a burn, rounded up'), e('td', null, miniTable([
-        {cells: [...s.fuelUse.map((b, i) => i === 0 ? `0–${b.max}` : `${b.max}`), `${lastUse + 1}+`]},
-        {cells: [...s.fuelUse.map(b => pointsText(b.points)), `−${s.fuelUsePenalty} per step`], kind: 'points'},
-      ]))),
-      e('tr', null, e('td', null, `Fueling: the tanks for ${BURNS} burns${aqua ? ', less the aqua left at launch,' : ''} fill at ${fuelingRate(options)} a turn after you launch`),
-        e('td', null, `−${s.earlyLaunchPerTurn} per turn, rounded up`)),
-      e('tr', null, e('td', null, 'Net thrust'), e('td', null, miniTable([
-        {cells: ranges(s.thrust, 1)},
-        {cells: s.thrust.map(b => pointsText(b.points)), kind: 'points'},
-      ]))),
-      e('tr', null, e('td', null, 'Robonaut ISRU'), e('td', null, `${s.prospectingBase} − ISRU`)),
-      e('tr', null, e('td', null, 'Every card\'s rad-hard ≥ 6 − net thrust'), e('td', null, `+${s.radHard}`)),
-      e('tr', null, e('td', null, 'Thruster burns dirt'), e('td', null, `+${s.dirtFuel}`)),
-      e('tr', null, e('td', null, 'Still flies after industrializing'), e('td', null, `+${s.industrialize}`)),
-      e('tr', null, e('td', null, 'Operational parachute (safe aerobrakes)'), e('td', null, `+${s.parachute}`)),
-      e('tr', null, e('td', null, 'A solar sail'), e('td', null, `+${s.sail}`)),
-      e('tr', null, e('td', null, 'Robonaut and refinery share a spectral type'), e('td', null, `+${s.spectral}`)),
-      e('tr', null, e('td', null, 'Raygun or buggy robonaut'), e('td', null, `+${s.raygunOrBuggy}`)),
-      e('tr', null, e('td', null, 'Thruster works at Neptune (not solar)'), e('td', null, `+${s.outerPlanets}`)))),
-    e('p', null, 'The rocket is scored on whichever one thruster gives it the best total. Cards immune to belt rolls do not count for rad-hard. Your score card lists every bonus, with why you missed it.'))
+    e('p', null, 'The rocket is scored on whichever one thruster gives it the best total. Your score card lists every bonus, with why you missed it.'))
 
   const optionRules = e('ul', null,
     lead('Random events.', `The event roll can also bring budget cuts (${odds(BUDGET_CUTS_CHANCE)}, after turns ${BUDGET_CUTS_ROUNDS.join(' and ')}): each player with cards in hand returns one to the bottom of its deck. Or a pad explosion (${odds(PAD_EXPLOSION_CHANCE)}): the heaviest card in each stack goes back to hand.`),
@@ -393,9 +404,15 @@ function ScoreCard({score, parts, title}) {
     e(RocketView, {parts}),
     !score.valid && e('p', {className: 'Status Status--no'}, score.reason),
     score.valid && e('table', {className: 'Lines'}, e('tbody', null,
-      score.lines.map((l, i) => e('tr', {key: i, className: l.missed ? 'missed' : '', title: l.missed ? `Missed: worth +${l.possible}` : undefined},
-        e('td', null, l.label), e('td', {className: 'ScoreCard-detail'}, l.detail),
-        e('td', {className: 'num'}, pointsText(l.missed ? l.possible ?? 0 : l.points)))),
+      SCORE_GROUPS.flatMap(g => {
+        const lines = score.lines.filter(l => g.labels.includes(l.label))
+        return lines.length ? [
+          e('tr', {key: g.name, className: 'head'}, e('td', {colSpan: 3}, g.name)),
+          ...lines.map(l => e('tr', {key: l.label, className: l.missed ? 'missed' : '', title: l.missed ? `Missed: worth +${l.possible}` : undefined},
+            e('td', null, l.label), e('td', {className: 'ScoreCard-detail'}, l.detail),
+            e('td', {className: 'num'}, pointsText(l.missed ? l.possible ?? 0 : l.points)))),
+        ] : []
+      }),
       e('tr', {className: 'total'}, e('td', null, 'Total'), e('td', null), e('td', {className: 'num'}, score.total)))))
 }
 

@@ -7,7 +7,7 @@ import {
   DECKS, EVENT_ROUNDS, newGame, take, boost, boostMass, discard, decommission, launch, inspire, endTurn, turnsToSpare, spareText, budgetCut, owesBudgetCut, mustBoost, cardsLeft, supportDecks, cardById, turnsUnused, topCard, previewTake,
   income, sell, AQUA_START, isFinished,
 } from '../src/game/game.js'
-import {scoreRocket, rocketParts, rocketStatus, tanksForBurns, fuelUsePoints, fuelingRate, fuelingTurns, thrustPoints, fliesAfterIndustrializing, parOf, SCORING} from '../src/game/scoring.js'
+import {scoreRocket, rocketParts, rocketStatus, tanksForBurns, fuelUsePoints, fuelingRate, fuelingTurns, thrustPoints, fliesAfterIndustrializing, parOf, SCORING, SCORE_GROUPS} from '../src/game/scoring.js'
 import {stackStatus, DEFAULT_SETTINGS} from '../src/stack/rules.js'
 import cardData from '../src/stack/cards.json' with {type: 'json'}
 
@@ -569,9 +569,17 @@ describe('scoring', () => {
     const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
     assert.equal(s.valid, true)
     assert.deepEqual(s.lines.filter(l => !l.missed).map(l => [l.label, l.points]), [
-      ['Dry mass', 3], ['Fuel use', 1], ['Fueling', -2], ['Thrust', 3], ['Prospecting', 0], ['Rad-hard', 2], ['Outer-planet ready', 1],
+      ['Dry mass', 3], ['Net thrust', 3], ['Fuel use', 1], ['Outer-planet ready', 1], ['Fueling', -2], ['Robonaut ISRU', 0], ['Rad-hard', 2],
     ])
     assert.equal(s.total, 8)
+  })
+
+  test('every score line belongs to a group, and the lines come in group order', () => {
+    const order = SCORE_GROUPS.flatMap(g => g.labels)
+    const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Photon Kite Sail'), {turnsUnused: -2, aqua: 3, options: AQUA})
+    const at = s.lines.map(l => order.indexOf(l.label))
+    assert.ok(at.every(i => i >= 0), JSON.stringify(s.lines.map(l => l.label)))
+    assert.deepEqual(at, [...at].sort((a, b) => a - b))
   })
 
   test('the rocket view shows the thruster and robonaut the score uses', () => {
@@ -653,7 +661,7 @@ describe('scoring', () => {
       'Rubbia Thin Film Fission Hohlraum', 'Atomic Layer Deposition', 'Photon Tether Rectenna', 'Qu Tube@heavy'))
     const missed = Object.fromEntries(s.lines.filter(l => l.missed).map(l => [l.label, l]))
     assert.match(missed['Rad-hard'].detail, /lowest 2 \(Metallic Hydrogen, Atomic Layer Deposition, Photon Tether Rectenna and Qu Tube\) is under 6 − thrust 3 = 3/)
-    const thrust = s.lines.find(l => l.label === 'Thrust')
+    const thrust = s.lines.find(l => l.label === 'Net thrust')
     assert.match(thrust?.detail ?? '', /^net 3: base 4, .*Transport −1$/)
     assert.equal(thrust?.points, 0)
     assert.equal(missed['Rad-hard'].possible, SCORING.radHard)
@@ -753,7 +761,7 @@ describe('scoring', () => {
     const same = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Tungsten Resistojet', 'CVD Molding', 'Radioisotope Stirling'))
     assert.ok(same.lines.some(l => l.label === 'Same spectral type' && !l.missed), JSON.stringify(same.lines))
     const poor = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Rock Splitter', 'CVD Molding', 'Radioisotope Stirling'))
-    assert.ok(poor.lines.some(l => l.label === 'Prospecting' && l.points === -1), 'Rock Splitter, ISRU 4: ' + JSON.stringify(poor.lines))
+    assert.ok(poor.lines.some(l => l.label === 'Robonaut ISRU' && l.points === -1), 'Rock Splitter, ISRU 4: ' + JSON.stringify(poor.lines))
     const chute = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding', 'Magnetoshell Plasma Parachute'))
     assert.ok(chute.lines.some(l => l.label === 'Parachute' && !l.missed), JSON.stringify(chute.lines))
     const early = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'), {turnsUnused: 3})
