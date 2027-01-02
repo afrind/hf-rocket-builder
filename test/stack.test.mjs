@@ -363,6 +363,22 @@ describe('review regressions', () => {
     assert.equal(plannerLink(tri, {...row, toSteps: 0}, null), null, 'the planner reads 0 steps as no limit')
   })
 
+  test('each fuel row counts its burns: steps over fuel use per burn, rounded down', () => {
+    const bands = (/** @type {string[]} */ ...names) => {
+      const s = stack(...names)
+      return /** @type {import('../src/stack/rules.js').TriangleResult} */ (bestChain(s[0].uid, s, DEFAULT_SETTINGS)?.triangle).bands
+    }
+    // Monoatomic Plug Nozzle uses 3 steps per burn: its 1–8 step row gives 0 to 2 burns.
+    const plug = bands('Monoatomic Plug Nozzle', 'Pebble Bed Fission', 'Bubble Membrane')
+    assert.deepEqual(plug[1], {...plug[1], fromSteps: 1, toSteps: 8, burns: {from: 0, to: 2}})
+    assert.ok(plug.every(b => b.burns?.from === Math.floor(b.fromSteps / 3) && b.burns?.to === Math.floor(b.toSteps / 3)), JSON.stringify(plug))
+    // Ion Drive uses half a step per burn: each step gives 2 burns.
+    const ion = bands('Ion Drive', 'Cascade Photovoltaic')
+    assert.ok(ion.every(b => b.burns?.from === 2 * b.fromSteps && b.burns?.to === 2 * b.toSteps), JSON.stringify(ion))
+    // A sail uses no fuel.
+    assert.ok(bands('Photon Kite Sail').every(b => b.burns === null))
+  })
+
   test('over 23 dry mass is not ok', () => {
     assert.equal(analyzeAll(stack('Hall Effect', 'Cascade Photovoltaic'), 'Hall Effect', {cargoFTs: 20}).ok, false)
   })

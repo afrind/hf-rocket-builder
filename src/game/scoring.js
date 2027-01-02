@@ -45,7 +45,7 @@ export const SCORING = {
     {max: 23, points: 0, label: 'tug'},
   ],
   /**
-   * By the thruster's fuel number a burn, its steady-state use, lower is better. Each step past the
+   * By the thruster's fuel number per burn, its steady-state use, lower is better. Each step past the
    * last band costs fuelUsePenalty.
    */
   fuelUse: [
@@ -57,7 +57,7 @@ export const SCORING = {
   fuelUsePenalty: 1,
   /**
    * The tanks a turn of fueling fills after launch, to load the fuel for BURNS burns. Each turn of
-   * it costs earlyLaunchPerTurn, as a late launch does: 2 tanks a turn, as aqua income gives, or
+   * it costs earlyLaunchPerTurn, as a late launch does: 2 tanks per turn, as aqua income gives, or
    * 1.5 with bank sales, about what taking cards and selling them to the bank brings.
    */
   fuelingPerTurn: 2,
@@ -136,7 +136,7 @@ export function tanksForBurns(dryMassRaw, fuelPerBurn, burns = BURNS) {
 /** Points for net thrust. @param {number} net */
 export const thrustPoints = (net) => band(SCORING.thrust, net).points
 
-/** Points for the thruster's fuel number a burn. @param {number} fuel */
+/** Points for the thruster's fuel number per burn. @param {number} fuel */
 export function fuelUsePoints(fuel) {
   const bands = SCORING.fuelUse
   const last = bands[bands.length - 1]
@@ -149,7 +149,7 @@ export function fuelUsePoints(fuel) {
  */
 export const fuelingRate = ({aqua, sales}) => aqua && sales ? SCORING.fuelingPerTurnWithSales : SCORING.fuelingPerTurn
 
-/** Turns to fill `tanks` at `rate` tanks a turn, rounded up. @param {number} tanks @param {number} rate */
+/** Turns to fill `tanks` at `rate` tanks per turn, rounded up. @param {number} tanks @param {number} rate */
 export const fuelingTurns = (tanks, rate) => Math.max(0, Math.ceil(tanks / rate - 1e-9))
 
 /** "net 3: base 4, Rubbia Thin Film Fission Hohlraum +0, Transport −1". @param {import('../stack/rules.js').TriangleResult} tri */
@@ -318,9 +318,9 @@ export function fliesAfterIndustrializing(stack, thrusterUid, robonautUid, refin
  * for a late one when negative. With the aqua option, `aqua` is the aqua the player has left, which
  * fills fuel tanks at launch.
  *
- * Fuel scores twice over: the thruster's fuel number a burn on the fuelUse table, for its
+ * Fuel scores twice over: the thruster's fuel number per burn on the fuelUse table, for its
  * steady-state use, and the turns it takes to fill the tanks still to load for BURNS burns at
- * fuelingRate(options) tanks a turn, each costing as a turn past par does.
+ * fuelingRate(options) tanks per turn, each costing as a turn past par does.
  * @param {StackCard[]} stack
  * @param {{turnsUnused?: number, aqua?: number, options?: {aqua?: boolean, sales?: boolean}}} [launch]
  * @returns {RocketScore}
@@ -372,9 +372,9 @@ export function scoreRocket(stack, {turnsUnused = 0, aqua = 0, options = {}} = {
     const fueling = fuelingTurns(tanks, rate)
     /** @type {ScoreLine[]} */
     const fuelLines = [
-      {label: 'Fuel use', points: fuelUsePoints(tri.fuelValue), detail: `${tri.fuel} a burn`},
+      {label: 'Fuel use', points: fuelUsePoints(tri.fuelValue), detail: `${tri.fuel} per burn`},
       {label: 'Fueling', points: fueling ? -fueling * SCORING.earlyLaunchPerTurn : 0,
-        detail: `${fuelDetail}${tanks ? `, at ${rate} a turn: ${plural(fueling, 'turn')}` : ''}`},
+        detail: `${fuelDetail}${tanks ? `, at ${rate} per turn: ${plural(fueling, 'turn')}` : ''}`},
     ]
     // Ranked, so that among rockets with the same total the better robonaut is kept.
     for (const {sc: rob, isru, platforms} of rankRobonauts(robonauts, stack, settings)) {

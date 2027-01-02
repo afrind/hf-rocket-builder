@@ -38,7 +38,13 @@ import {weightClassAt, stripDryMass, MAX_DRY_MASS, wetSteps} from './fuelStrip.j
 /** `from` needs a support of `kind`, and `to` provides it as `subtype`. @typedef {{from: string, to: string, kind: SupportKind, subtype: string}} Link */
 /** @typedef {{members: string[], links: Link[]}} Chain */
 /** @typedef {{label: string, value: number}} ThrustLine */
-/** @typedef {{fromSteps: number, toSteps: number, maxWetMass: string, weightClass: string, net: number, netAfterburn: number|null}} FuelRow */
+/**
+ * One row of a thruster's fuel table: loads from `fromSteps` to `toSteps` fuel steps share a weight
+ * class and net thrust. `burns` is the burns those loads give, from the least to the most; null when
+ * the thruster uses no fuel.
+ * @typedef {{fromSteps: number, toSteps: number, maxWetMass: string, weightClass: string, net: number, netAfterburn: number|null,
+ *   burns: {from: number, to: number}|null}} FuelRow
+ */
 /**
  * @typedef {{
  *   base: number, net: number, lines: ThrustLine[], thrustBeforeClass: number,
@@ -516,12 +522,17 @@ function activationRadHard(members, radiatorThermsNeeded, ctx) {
 
 /**
  * Net thrust by fuel loaded, with and without afterburning. When afterburning, the weight class is
- * read after the afterburn fuel is spent (H3b), so that column runs `afterburn` steps behind.
+ * read after the afterburn fuel is spent (H3b), so that column runs `afterburn` steps behind. Each
+ * row also counts the burns its fuel gives: the steps over the fuel use per burn, rounded down. With
+ * fractional fuel use that is the most, since each move rounds its fuel up (H5b).
  * @param {TriangleResult} tri @param {number} dryMassRaw @returns {FuelRow[]}
  */
 function fuelTable(tri, dryMassRaw) {
   const steps = wetSteps(dryMassRaw)
   const cost = tri.afterburn
+  const use = parseFrac(tri.fuel)
+  /** @param {number} s */
+  const burnsFor = (s) => Math.floor(s * use.d / use.n)
   /** @type {FuelRow[]} */
   const rows = []
   for (const p of steps) {
@@ -531,8 +542,10 @@ function fuelTable(tri, dryMassRaw) {
     if (last && last.net === net && last.netAfterburn === netAfterburn && last.weightClass === p.weightClass.label) {
       last.toSteps = p.steps
       last.maxWetMass = p.label
+      if (last.burns) last.burns.to = burnsFor(p.steps)
     } else {
-      rows.push({fromSteps: p.steps, toSteps: p.steps, maxWetMass: p.label, weightClass: p.weightClass.label, net, netAfterburn})
+      const burns = use.n === 0 ? null : {from: burnsFor(p.steps), to: burnsFor(p.steps)}
+      rows.push({fromSteps: p.steps, toSteps: p.steps, maxWetMass: p.label, weightClass: p.weightClass.label, net, netAfterburn, burns})
     }
   }
   return rows

@@ -498,15 +498,15 @@ describe('aqua', () => {
   })
 
   test('aqua left at launch fills fuel tanks, so fueling takes less time', () => {
-    // The example rocket from the scoring tests needs 4 tanks, 2 turns of fueling at 2 a turn.
+    // The example rocket from the scoring tests needs 4 tanks, 2 turns of fueling at 2 per turn.
     const stack = rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding')
     const fueling = (/** @type {number|undefined} */ aqua) => {
       const line = scoreRocket(stack, aqua === undefined ? {} : {aqua, options: AQUA}).lines.find(l => l.label === 'Fueling')
       return [line?.points, line?.detail]
     }
-    assert.deepEqual(fueling(undefined), [-2, '4 tanks, at 2 a turn: 2 turns'])
-    assert.deepEqual(fueling(0), [-2, '4 tanks − 0 aqua on hand = 4, at 2 a turn: 2 turns'])
-    assert.deepEqual(fueling(3), [-1, '4 tanks − 3 aqua on hand = 1, at 2 a turn: 1 turn'])
+    assert.deepEqual(fueling(undefined), [-2, '4 tanks, at 2 per turn: 2 turns'])
+    assert.deepEqual(fueling(0), [-2, '4 tanks − 0 aqua on hand = 4, at 2 per turn: 2 turns'])
+    assert.deepEqual(fueling(3), [-1, '4 tanks − 3 aqua on hand = 1, at 2 per turn: 1 turn'])
     assert.deepEqual(fueling(9), [0, '4 tanks − 9 aqua on hand = 0'])
   })
 })
@@ -520,11 +520,11 @@ describe('scoring', () => {
     assert.equal(tanksForBurns(20, 5), 15, 'past the top of the strip, a tank a step')
   })
 
-  test('fuel use scores +3 for 0–1 a burn down to 0 for 4, then −1 a step', () => {
+  test('fuel use scores +3 for 0–1 per burn down to 0 for 4, then −1 per step', () => {
     assert.deepEqual([0, 1, 1.5, 2, 3, 4, 4.5, 5, 8].map(fuelUsePoints), [3, 3, 2, 2, 1, 0, -1, -1, -4])
   })
 
-  test('fueling fills 2 tanks a turn, or 1.5 with bank sales, rounded up to whole turns', () => {
+  test('fueling fills 2 tanks per turn, or 1.5 with bank sales, rounded up to whole turns', () => {
     assert.equal(fuelingRate({aqua: false}), 2)
     assert.equal(fuelingRate({aqua: true, sales: false}), 2)
     assert.equal(fuelingRate({aqua: true, sales: true}), 1.5)
@@ -537,16 +537,16 @@ describe('scoring', () => {
     // Launched 7 turns short of par with 1 aqua, it needs 12 tanks: 11 more fill in 6 turns.
     const early = scoreRocket(kuck, {turnsUnused: 7, aqua: 1, options: AQUA})
     assert.equal(line(early, 'Fuel use')?.points, -4)
-    assert.equal(line(early, 'Fuel use')?.detail, '8 a burn')
+    assert.equal(line(early, 'Fuel use')?.detail, '8 per burn')
     assert.equal(line(early, 'Fueling')?.points, -6)
-    assert.equal(line(early, 'Fueling')?.detail, '12 tanks − 1 aqua on hand = 11, at 2 a turn: 6 turns')
+    assert.equal(line(early, 'Fueling')?.detail, '12 tanks − 1 aqua on hand = 11, at 2 per turn: 6 turns')
     assert.equal(early.fuelingTurns, 6)
     const fueled = scoreRocket(kuck, {turnsUnused: 1, aqua: 13, options: AQUA})
     assert.equal(line(fueled, 'Fueling')?.points, 0)
     assert.equal(fueled.total, early.total)
     // With bank sales fueling is slower; without aqua every tank is still to fill.
     assert.equal(scoreRocket(kuck, {turnsUnused: 7, aqua: 1, options: SALES}).total, early.total - 2)
-    assert.equal(line(scoreRocket(kuck, {turnsUnused: 7}), 'Fueling')?.detail, '12 tanks, at 2 a turn: 6 turns')
+    assert.equal(line(scoreRocket(kuck, {turnsUnused: 7}), 'Fueling')?.detail, '12 tanks, at 2 per turn: 6 turns')
   })
 
   test('an efficient rocket beats a thirsty one fueled by the same turn', () => {
@@ -562,9 +562,9 @@ describe('scoring', () => {
   })
 
   test('a working rocket scores its dry mass, fuel and bonuses', () => {
-    // Dry mass 5 (scout). Plug nozzle 4 + Cermet 3 = net 7 (+3); it uses 3 fuel a burn (+1), and
+    // Dry mass 5 (scout). Plug nozzle 4 + Cermet 3 = net 7 (+3); it uses 3 fuel per burn (+1), and
     // 3 burns need 4 tanks, 2 turns of fueling (−2). Lowest rad-hard 5 ≥ 6 − 7; no solar, so it
-    // works at Neptune. Nuclear Drill as the thruster (net 8, also +3, but 4 fuel a burn for 0 and
+    // works at Neptune. Nuclear Drill as the thruster (net 8, also +3, but 4 fuel per burn for 0 and
     // 6 tanks for −3) scores less, so the plug nozzle is kept.
     const s = scoreRocket(rocket('Monoatomic Plug Nozzle', 'Cermet NERVA Fission', 'Nuclear Drill', 'CVD Molding'))
     assert.equal(s.valid, true)

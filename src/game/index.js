@@ -110,7 +110,7 @@ function Setup({onStart}) {
       // The two aqua modes: income only, or lower income with bank sales.
       [false, true].map(withSales => e('label', {key: String(withSales), className: `Setup-option Setup-option--sub${aqua ? '' : ' is-disabled'}`},
         e('input', {type: 'radio', name: 'aqua-mode', checked: sales === withSales, disabled: !aqua, onChange: () => setSales(withSales)}),
-        ` Income ${aquaIncome(withSales)} aqua a turn, ${withSales ? `and sell cards to the bank for ${AQUA_SALE} aqua` : 'without sales'}`)),
+        ` Income ${aquaIncome(withSales)} aqua per turn, ${withSales ? `and sell cards to the bank for ${AQUA_SALE} aqua` : 'without sales'}`)),
       e('button', {className: 'Primary', onClick: () => onStart(names.map((n, i) => n.trim() || `Player ${i + 1}`), {randomEvents, aqua, sales: aqua && sales})}, 'Start')),
     e(Rules, {options: {randomEvents, aqua, sales: aqua && sales}}))
 }
@@ -241,14 +241,14 @@ function Rules({options}) {
       {cells: ranges(s.thrust, 1)},
       {cells: s.thrust.map(b => pointsText(b.points)), kind: 'points'},
     ])],
-    'Fuel use': ['Fuel use: the thruster\'s fuel number a burn, rounded up', miniTable([
+    'Fuel use': ['Fuel use: the thruster\'s fuel number per burn, rounded up', miniTable([
       {cells: [...s.fuelUse.map((b, i) => i === 0 ? `0–${b.max}` : `${b.max}`), `${lastUse + 1}+`]},
       {cells: [...s.fuelUse.map(b => pointsText(b.points)), `−${s.fuelUsePenalty} per step`], kind: 'points'},
     ])],
     'Dirt fuel': ['Dirt fuel: the thruster burns dirt', `+${s.dirtFuel}`],
     'Outer-planet ready': ['Outer-planet ready: the thruster works at Neptune, so it is not solar-powered', `+${s.outerPlanets}`],
     'Solar sail': ['Solar sail: one in the stack', `+${s.sail}`],
-    'Fueling': [`Fueling: the tanks for ${BURNS} burns${aqua ? ', less the aqua left at launch,' : ''} fill at ${fuelingRate(options)} a turn after you launch`,
+    'Fueling': [`Fueling: the tanks for ${BURNS} burns${aqua ? ', less the aqua left at launch,' : ''} fill at ${fuelingRate(options)} per turn after you launch`,
       `−${s.earlyLaunchPerTurn} per turn, rounded up`],
     'Early launch': aqua
       ? [`Early or late launch: each turn short of par ${AQUA_PAR}, or past it`, `+${s.earlyLaunchPerTurn} or −${s.earlyLaunchPerTurn} per turn`]
@@ -275,7 +275,7 @@ function Rules({options}) {
     lead('Aqua.', `You start with ${AQUA_START} aqua. Taking 1 card costs ${takeCost(1)}, taking 2 or 3 costs ${takeCost(2)}; with ${takeCost(1)} aqua you take the top card alone. Boosting costs 1 aqua per mass, without the ${BOOST_MASS_LIMIT}-mass limit. Instead of acting you can take ${aquaIncome(false)} aqua of income, even with a full hand.`),
     lead('Aqua at launch', `fills fuel tanks for ${BURNS} burns, so fueling after launch takes less time.`),
     lead('Aqua games have no turn limit.', `The game ends when everyone has launched. Par is ${AQUA_PAR} turns rather than ${TURNS}, to allow for gathering aqua and fueling: each turn past it costs ${plural(s.earlyLaunchPerTurn, 'point')}.`),
-    lead('Bank sales.', `Income drops to ${aquaIncome(true)}, and instead of acting you can sell a card from your hand for ${AQUA_SALE} aqua. Fueling after launch goes at ${fuelingRate({aqua: true, sales: true})} tanks a turn.`))
+    lead('Bank sales.', `Income drops to ${aquaIncome(true)}, and instead of acting you can sell a card from your hand for ${AQUA_SALE} aqua. Fueling after launch goes at ${fuelingRate({aqua: true, sales: true})} tanks per turn.`))
 
   /** @type {Record<typeof RULE_TABS[number], React.ReactNode>} */
   const body = {Turns: turns, Rockets: rockets, Cards: e(CardKey), Scoring: scoring, Options: optionRules}
