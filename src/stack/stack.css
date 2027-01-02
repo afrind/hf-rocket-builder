@@ -295,7 +295,7 @@ button:disabled { opacity: 0.4; cursor: default; }
 .Result-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .Result-name { font-size: 19px; font-weight: 700; }
 .Verdict { font-weight: 700; padding: 2px 10px; border-radius: 12px; white-space: nowrap; }
-.Verdict--ok { background: #163d26; color: var(--good); }
+.Verdict--ok, .Verdict--industry { background: #163d26; color: var(--good); }
 .Verdict--afterburn { background: #3d3016; color: var(--warn); }
 .Verdict--no { background: #3d1616; color: var(--bad); }
 .Problems, .Notes { margin: 6px 0; padding-left: 18px; }

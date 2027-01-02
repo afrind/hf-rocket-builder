@@ -217,7 +217,9 @@ function RootResultView({result, stack, settings, sections}) {
   const root = /** @type {StackCard} */ (byUid.get(result.rootUid))
   const name = (/** @type {string} */ uid) => byUid.get(uid)?.card.name ?? uid
   const tri = result.triangle
-  const verdict = result.ok ? 'ok' : result.needsAfterburn ? 'afterburn' : 'no'
+  // A refinery short only of Therms still industrializes (J2d), as its status says (see stackStatus).
+  const verdict = result.ok ? 'ok' : result.needsAfterburn ? 'afterburn' : root.card.deck === 'refinery' && result.industrializeOk ? 'industry' : 'no'
+  const [problems, notes] = verdict === 'industry' ? [[], [...result.problems, ...result.notes]] : [result.problems, result.notes]
   const platforms = root.card.isru ? prospecting(root.uid, stack, settings) : null
   const therms = result.therms
   const thermsShort = therms.needed > therms.radiators + therms.afterburn
@@ -230,15 +232,15 @@ function RootResultView({result, stack, settings, sections}) {
     e('div', {className: 'Result-head'},
       e('span', {className: 'Result-name'}, root.card.name),
       e('span', {className: `Verdict Verdict--${verdict}`},
-        verdict === 'ok' ? 'Supported ✓' : verdict === 'afterburn' ? 'Needs afterburn' : 'Not supported ✗')),
-    result.problems.length > 0 && e('ul', {className: 'Problems'}, result.problems.map((p, i) => e('li', {key: i}, p))),
+        verdict === 'ok' ? 'Supported ✓' : verdict === 'afterburn' ? 'Needs afterburn' : verdict === 'industry' ? 'Supported for industry 🏭' : 'Not supported ✗')),
+    problems.length > 0 && e('ul', {className: 'Problems'}, problems.map((p, i) => e('li', {key: i}, p))),
     e('div', {className: 'Tiles'},
       tri && e(Tile, {label: 'Thrust', value: tri.net, sub: tri.weightClass, className: 'Tile--thrust',
         title: `Net thrust with empty tanks (dry mass ${tri.dryMass}, ${tri.weightClass}); see the table below for thrust as you add fuel`}),
       tri && e(Tile, {label: 'Fuel', value: fracText(tri.fuel), sub: 'per burn', className: `Tile--${tri.fuelType}`, title: `Fuel steps per burn (${tri.fuelType})`}),
       (therms.needed > 0 || therms.afterburn > 0) && e(Tile, {
         label: 'Therms', value: therms.needed, sub: `of ${therms.radiators}${therms.afterburn ? ' + 1 afterburn' : ''}`,
-        className: thermsShort ? 'Tile--bad' : '', title: `Needs ${therms.needed}; the stack's radiators give ${therms.radiators}${therms.afterburn ? ', plus 1 from afterburning' : ''}`,
+        className: thermsShort && verdict !== 'industry' ? 'Tile--bad' : '', title: `Needs ${therms.needed}; the stack's radiators give ${therms.radiators}${therms.afterburn ? ', plus 1 from afterburning' : ''}`,
       }),
       result.radHard !== null ? e(Tile, {label: 'Rad-hard', value: result.radHard, sub: radHardNames.join(', '),
         title: `Lowest rad-hard in the activation that a flare or belt roll can hit: ${radHardTitle}${immuneNote}`})
@@ -251,7 +253,7 @@ function RootResultView({result, stack, settings, sections}) {
         key: p.platform, label: 'ISRU', value: e('span', {className: 'Tile-isru'}, e(Icon, {name: p.platform}), p.isru), sub: p.platform,
         className: 'Tile--isru', title: `Prospects as a ${p.platform} with ISRU ${p.isru}`,
       }))),
-    result.notes.length > 0 && e('ul', {className: 'Notes'}, result.notes.map((n, i) => e('li', {key: i}, n))),
+    notes.length > 0 && e('ul', {className: 'Notes'}, notes.map((n, i) => e('li', {key: i}, n))),
     (links.length > 0 || result.industrializeOk !== null) && e(Section, {name: 'chain', title: 'Support chain', sections},
       links.length > 0 && e('div', {className: 'Chain'},
         links.map((l, i) => e('div', {key: i},
