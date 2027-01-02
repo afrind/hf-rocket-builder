@@ -13,6 +13,7 @@ import {MAX_DRY_MASS} from './fuelStrip.js'
 import {Icon} from './icons.js'
 import {CardFace, FaceStats, StatusBadge, TriangleBadge, fracText, subtypeTitle} from './cardFace.js'
 import {Credits} from './credits.js'
+import {MISSION_PLANNER, plannerLink} from './planner.js'
 
 const e = React.createElement
 
@@ -211,8 +212,20 @@ function Tile({label, value, sub, title, className = ''}) {
     sub && e('div', {className: 'Tile-sub'}, sub))
 }
 
-/** @param {{result: RootResult, stack: StackCard[], settings: Settings, sections: Sections}} props */
-function RootResultView({result, stack, settings, sections}) {
+/**
+ * Opens the mission planner with a fuel-table row's rocket, in one tab that later rows reuse.
+ * @param {string|null} href @param {import('./rules.js').FuelRow} row
+ */
+const flyLink = (href, row) => href && e('a', {
+  href, target: 'hf-mission-planner', className: 'Fly',
+  title: `Open the mission planner with thrust ${row.net} and ${row.toSteps} fuel steps`,
+}, 'fly ↗')
+
+/**
+ * `isru` is the activation's robonaut ISRU, if it has a working robonaut, for the mission planner.
+ * @param {{result: RootResult, stack: StackCard[], settings: Settings, sections: Sections, isru: number|null}} props
+ */
+function RootResultView({result, stack, settings, sections, isru}) {
   const byUid = new Map(stack.map(sc => [sc.uid, sc]))
   const root = /** @type {StackCard} */ (byUid.get(result.rootUid))
   const name = (/** @type {string} */ uid) => byUid.get(uid)?.card.name ?? uid
@@ -270,16 +283,19 @@ function RootResultView({result, stack, settings, sections}) {
           e('div', {style: {height: 8}}),
           e(Lines, {lines: tri.fuelLines, total: {label: 'Fuel per burn', value: tri.fuel}})))),
     tri && tri.bands.length > 0 && e(Section, {name: 'fuel', title: 'Thrust as you add fuel', sections},
+      e('p', {className: 'sym-muted Fly-note'}, `Fly a row in the mission planner: it gets that row's thrust${tri.solar ? ` (in the ${ZONES.find(z => z.id === settings.zone)?.label} zone)` : ''}, fuel use and most fuel steps${isru === null ? '' : `, and ISRU ${isru}`}.`),
       e('table', {className: 'Lines'},
         e('tbody', null,
           e('tr', {className: 'head'}, e('td', {title: 'Fuel steps loaded'}, 'Steps'), e('td', {title: 'Wet mass, up to'}, 'Wet mass'), e('td', null, 'Class'), e('td', {className: 'num', title: 'Net thrust'}, 'Thrust'),
-              tri.afterburn !== null && e('td', {className: 'num', title: `Net thrust while afterburning: it spends ${tri.afterburn} step(s) first, and the weight class is read after that (H3b)`}, 'Afterburn')),
+              tri.afterburn !== null && e('td', {className: 'num', title: `Net thrust while afterburning: it spends ${tri.afterburn} step(s) first, and the weight class is read after that (H3b)`}, 'Afterburn'),
+              e('td', null)),
             tri.bands.map((b, i) => e('tr', {key: i},
               e('td', null, b.fromSteps === b.toSteps ? `${b.fromSteps}` : `${b.fromSteps}–${b.toSteps}`),
               e('td', null, b.maxWetMass),
               e('td', null, b.weightClass),
               e('td', {className: 'num'}, String(b.net)),
-              tri.afterburn !== null && e('td', {className: 'num'}, b.netAfterburn === null ? '–' : String(b.netAfterburn))))))),
+              tri.afterburn !== null && e('td', {className: 'num'}, b.netAfterburn === null ? '–' : String(b.netAfterburn)),
+              e('td', null, flyLink(plannerLink(tri, b, isru), b))))))),
     tri && e(Section, {name: 'details', title: 'Details', sections},
       e('dl', {className: 'Facts'},
         e('dt', null, 'Afterburn'), e('dd', null, tri.afterburn === null ? 'no' : `+1 thrust for ${tri.afterburn} fuel step${tri.afterburn === 1 ? '' : 's'}, once per move${tri.afterburnUsed ? ' (included above)' : ''}`),
@@ -300,6 +316,10 @@ function ActivationPanel({stack, selected, settings, setSettings, analysis, abil
   const [open, setOpen] = React.useState(/** @type {Set<string>} */ (new Set()))
   /** @type {Sections} */
   const sections = {open, setOpen}
+  // The best ISRU among the selected working robonauts, after smelters.
+  const isrus = (analysis?.results ?? []).filter(r => r.ok && byUid.get(r.rootUid)?.card.isru)
+    .flatMap(r => (prospecting(r.rootUid, stack, settings) ?? []).map(p => p.isru))
+  const isru = isrus.length ? Math.min(...isrus) : null
   return e('section', {className: 'Panel Panel--activation'},
     e('h2', null, 'Activation'),
     e('div', {className: 'Settings'},
@@ -313,7 +333,7 @@ function ActivationPanel({stack, selected, settings, setSettings, analysis, abil
       e('label', null, e('input', {id: 'afterburn', type: 'checkbox', checked: settings.afterburn,
         onChange: (/** @type {React.ChangeEvent<HTMLInputElement>} */ ev) => setSettings({...settings, afterburn: ev.target.checked})}), 'Afterburn')),
     !analysis && e('p', {className: 'Empty'}, 'Select cards in the stack to check an activation.'),
-    analysis && analysis.results.map(r => e(RootResultView, {key: r.rootUid, result: r, stack, settings, sections})),
+    analysis && analysis.results.map(r => e(RootResultView, {key: r.rootUid, result: r, stack, settings, sections, isru})),
     analysis && analysis.unused.length > 0 && e('div', {className: 'Result'},
       e('div', {className: 'Status Status--afterburn'}, 'Selected but unused'),
       e('ul', {className: 'Notes'}, analysis.unused.map(uid => e('li', {key: uid},
@@ -380,7 +400,7 @@ function App() {
     e('header', {className: 'App-header'},
       e('h1', null, 'High Frontier 4 All: stack explorer'),
       e('span', {className: 'muted'}, 'Core patent decks. Check support chains and dry thrust triangles.'),
-      e('a', {href: 'https://afrind.github.io/hf-mission-planner/'}, 'Mission planner'),
+      e('a', {href: MISSION_PLANNER}, 'Mission planner'),
       e('a', {href: './game.html'}, 'Rocket Builder')),
     e('main', {className: 'App-main'},
       e(DeckPanel, {deck, setDeck, query, setQuery, entries, addSide}),

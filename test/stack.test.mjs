@@ -7,6 +7,7 @@ import fs from 'node:fs'
 
 import {POSITIONS, weightClassAt, stepsBetween, fuelBands} from '../src/stack/fuelStrip.js'
 import {parseFrac, mul, fracToString} from '../src/stack/fraction.js'
+import {plannerLink, MISSION_PLANNER} from '../src/stack/planner.js'
 import {
   DEFAULT_SETTINGS, analyzeSelection, bestChain, dryMass, enumerateChains, forEachChain, prospecting,
   radiatorSupply, stackAbilities, stackStatus, signed, beltRadHard,
@@ -341,6 +342,25 @@ describe('review regressions', () => {
 
   test('signed numbers use a true minus sign', () => {
     assert.deepEqual([2, 0, -3].map(signed), ['+2', '+0', '−3'])
+  })
+
+  test('parseFrac reads the mixed numbers fracToString writes', () => {
+    assert.deepEqual(parseFrac('1 1/2'), {n: 3, d: 2})
+    assert.equal(fracToString(parseFrac('1 1/2')), '1 1/2')
+  })
+
+  test('a fuel-table row flies in the mission planner with its thrust, fuel use and most fuel steps', () => {
+    const s = stack('Monoatomic Plug Nozzle', 'Pebble Bed Fission', 'Bubble Membrane')
+    const tri = /** @type {import('../src/stack/rules.js').TriangleResult} */ (bestChain(uid(s, 'Monoatomic Plug Nozzle'), s, DEFAULT_SETTINGS)?.triangle)
+    // The first row that holds fuel: a dry row alone has none to fly on.
+    const row = /** @type {import('../src/stack/rules.js').FuelRow} */ (tri.bands.find(b => b.toSteps > 0))
+    const link = /** @type {string} */ (plannerLink(tri, row, 3))
+    assert.ok(link.startsWith(`${MISSION_PLANNER}#`))
+    assert.deepEqual(Object.fromEntries(new URLSearchParams(new URL(link).hash.slice(1))),
+      {thrust: String(row.net), fuel: '3/1', steps: String(row.toSteps), pivot: '0', isru: '3'})
+    assert.equal(new URL(/** @type {string} */ (plannerLink(tri, row, null))).hash.includes('isru'), false)
+    assert.equal(plannerLink(tri, {...row, net: 0}, null), null, 'a rocket that cannot move does not fly')
+    assert.equal(plannerLink(tri, {...row, toSteps: 0}, null), null, 'the planner reads 0 steps as no limit')
   })
 
   test('over 23 dry mass is not ok', () => {

@@ -303,6 +303,9 @@ button:disabled { opacity: 0.4; cursor: default; }
 .Notes li { color: var(--muted); }
 .Chain { margin: 6px 0; display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .sym-muted { color: var(--muted); }
+/* Links that open the mission planner with a fuel-table row's rocket. */
+.Fly-note { font-size: 13px; margin: 4px 0 6px; }
+.Fly { white-space: nowrap; font-size: 12px; }
 
 .Triangle-block { display: flex; gap: 12px; align-items: flex-start; margin: 8px 0; }
 .Triangle { width: 92px; height: 80px; flex: none; }

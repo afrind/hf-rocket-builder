@@ -16,11 +16,12 @@ export function frac(n, d = 1) {
   return {n: n / g, d: d / g}
 }
 
-/** @param {string} s e.g. "2", "1/2" @returns {Frac} */
+/** @param {string} s e.g. "2", "1/2", or "1 1/2" as fracToString writes it @returns {Frac} */
 export function parseFrac(s) {
-  const m = /^\s*(\d+)\s*(?:\/\s*(\d+))?\s*$/.exec(s)
+  const m = /^\s*(?:(\d+)\s+)?(\d+)\s*(?:\/\s*(\d+))?\s*$/.exec(s)
   if (!m) throw new Error(`not a fraction: ${s}`)
-  return frac(Number(m[1]), m[2] ? Number(m[2]) : 1)
+  const d = m[3] ? Number(m[3]) : 1
+  return frac(Number(m[1] ?? 0) * d + Number(m[2]), d)
 }
 
 /** @param {Frac} a @param {Frac} b @returns {Frac} */
